@@ -155,6 +155,14 @@ if page == "My Watchlist":
 elif page == "Dashboard":
     st.title("📈 StockPulse Dashboard")
     st.write("Welcome to your financial analytics platform!")
+ st.divider()
+    st.subheader("🌎 Market Overview")
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric("S&P 500", "Loading...")
+    col2.metric("NASDAQ", "Loading...")
+    col3.metric("Dow Jones", "Loading...")
 
 # STOCK ANALYSIS PAGE
 elif page == "Stock Analysis":
