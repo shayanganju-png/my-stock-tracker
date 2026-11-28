@@ -50,8 +50,8 @@ if page == "My Watchlist":
                 history_data = yf.download(ticker, period="50d", multi_level_index=False)
                 
                 #  Calculate the short-term trend vs long-term trend
-                 short_trend = float(history_data['Close'].rolling(window=10).mean().iloc[-1])
-                 long_trend = float(history_data['Close'].rolling(window=30).mean().iloc[-1])
+                short_trend = float(history_data['Close'].rolling(window=10).mean().iloc[-1])
+                long_trend = float(history_data['Close'].rolling(window=30).mean().iloc[-1])
                 
                 # Core Decision Logic: Compare the trends to create a Buy/Sell signal
                   if short_trend > long_trend:
