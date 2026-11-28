@@ -67,7 +67,7 @@ if page == "My Watchlist":
                     "status_signal": signal  
                 }
                   
-                  st.session_state.portfolio_list.append(stock_package)       
+                st.session_state.portfolio_list.append(stock_package)       
             else:
                 st.error("Please enter a valid stock ticker symbol.")
                 st.write("---")
