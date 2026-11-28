@@ -39,9 +39,9 @@ if page == "My Watchlist":
     notes = st.text_area("Why are you watching this stock?")
         
         # Save and display the target alert
-        if st.button("Add to Watchlist"):
-            if ticker != "":
-                  st.success(f"Added {ticker} to your tracking dashboard!")
+    if st.button("Add to Watchlist"):
+        if ticker != "":
+                st.success(f"Added {ticker} to your tracking dashboard!")
                 
                 #  Download live market data from Wall Street
                   stock_data_fetch = yf.download(ticker, period="5d", multi_level_index=False)
