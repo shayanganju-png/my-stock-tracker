@@ -120,34 +120,83 @@ if page == "My Watchlist":
             st.subheader("📈 Live Trend Analytics")
 
             last_stock = st.session_state.portfolio_list[-1]["symbol"]
+            time_range = st.radio(
+    "Time Range",
+    ["1D", "1W", "1M", "1Y", "5Y", "Max"],
+    index=2,
+    horizontal=True
+)
 
-            chart_data = yf.download(
-                last_stock,
-                period="1mo",
-                multi_level_index=False
-            )
+        if time_range == "1D":
+    period = "1d"
+    interval = "1m"
 
-            fig = go.Figure(data=[go.Candlestick(
-                x=chart_data.index,
-                open=chart_data["Open"],
-                high=chart_data["High"],
-                low=chart_data["Low"],
-                close=chart_data["Close"],
-                increasing_line_color="#00ff88",
-                increasing_fillcolor="#00cc66",
-                decreasing_line_color="#ff4444",
-                decreasing_fillcolor="#ff3333"
-            )])
+elif time_range == "1W":
+    period = "5d"
+    interval = "15m"
 
-            fig.update_layout(
-                title=f"📈 {last_stock} Stock Price Analysis",
-                template="plotly_dark",
-                height=550,
-                showlegend=False,
-                xaxis_rangeslider_visible=False,
-                xaxis_title="Date",
-                yaxis_title="Stock Price ($)"
-            )
+elif time_range == "1M":
+    period = "1mo"
+    interval = "1d"
+
+elif time_range == "1Y":
+    period = "1y"
+    interval = "1d"
+
+elif time_range == "5Y":
+    period = "5y"
+    interval = "1wk"
+
+else:
+    period = "max"
+    interval = "1mo"
+
+chart_data = yf.download(
+    last_stock,
+    period=period,
+    interval=interval,
+    multi_level_index=False
+)
+
+         fig = go.Figure()
+
+fig.add_trace(go.Scatter(
+    x=chart_data.index,
+    y=chart_data["Close"],
+    mode="lines",
+    line=dict(
+        color="#4ADE80",
+        width=2
+    ),
+    fill="tozeroy",
+    fillcolor="rgba(74, 222, 128, 0.08)",
+    hovertemplate="%{x}<br>Price: $%{y:.2f}<extra></extra>"
+))
+
+          fig.update_layout(
+    template="plotly_dark",
+    height=380,
+    paper_bgcolor="#101720",
+    plot_bgcolor="#101720",
+    showlegend=False,
+    hovermode="x unified",
+    margin=dict(l=15, r=15, t=15, b=15),
+
+    xaxis=dict(
+        type="category",
+        showgrid=False,
+        nticks=6,
+        tickangle=0
+    ),
+
+    yaxis=dict(
+        side="right",
+        showgrid=True,
+        gridcolor="#263240",
+        tickformat=".2f",
+        autorange=True
+    )
+)
 
             st.plotly_chart(fig, use_container_width=True)
 
