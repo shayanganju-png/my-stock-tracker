@@ -33,10 +33,10 @@ if "portfolio_list" not in st.session_state:
 if page == "My Watchlist": 
     st.title("📈 My Personal Stock Watchlist")
         
-        # Inputs to add a stock to your watchlist
-        ticker = st.text_input("Enter Stock Ticker (e.g., AAPL, NVDA):").upper()
-        target_price = st.number_input("Enter your target 'BUY' price ($):", min_value=0.0, value=100.0)
-        notes = st.text_area("Why are you watching this stock?")
+    # Inputs to add a stock to your watchlist
+    ticker = st.text_input("Enter Stock Ticker (e.g., AAPL, NVDA):").upper()
+    target_price = st.number_input("Enter your target 'BUY' price ($):", min_value=0.0, value=100.0)
+    notes = st.text_area("Why are you watching this stock?")
         
         # Save and display the target alert
         if st.button("Add to Watchlist"):
