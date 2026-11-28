@@ -3,6 +3,7 @@ import streamlit as st
 import yfinance as yf
 import plotly.express as px
 import plotly.graph_objects as go
+import numpy as np
 
 # Creates a visual sidebar to organize information within the app
 st.set_page_config(
@@ -301,23 +302,478 @@ elif page == "Dashboard":
         col3.metric("Dow Jones", "Unavailable")
 
 # STOCK ANALYSIS PAGE
+
 elif page == "Stock Analysis":
     st.title("📊 Stock Analysis")
-    st.write("Explore and analyze individual stocks.")
+    st.write("Research and analyze individual companies.")
+
+    # Allow users to search for a company
+    symbol = st.text_input(
+        "Enter a stock ticker:", "AAPL"
+    ).strip().upper()
+
+    if symbol:
+        stock = yf.Ticker(symbol)
+        data = stock.history(period="1y")
+
+        if data.empty:
+            st.error("No stock data found.")
+
+        else:
+            info = stock.info
+
+            st.header(info.get("longName", symbol))
+
+            latest_price = data["Close"].iloc[-1]
+
+            st.metric("Latest Price", f"${latest_price:,.2f}")
+
+            # Display company financial statistics
+            col1, col2, col3 = st.columns(3)
+
+            col1.metric(
+                "Market Cap",
+                f"${info['marketCap']:,}" if info.get("marketCap") else "N/A"
+            )
+
+            col2.metric(
+                "P/E Ratio",
+                info.get("trailingPE", "N/A")
+            )
+
+            col3.metric(
+                "Trading Volume",
+                f"{data['Volume'].iloc[-1]:,}"
+            )
+
+            col4, col5, col6 = st.columns(3)
+
+            col4.metric(
+                "52-Week High",
+                info.get("fiftyTwoWeekHigh", "N/A")
+            )
+
+            col5.metric(
+                "52-Week Low",
+                info.get("fiftyTwoWeekLow", "N/A")
+            )
+
+            col6.metric(
+                "Sector",
+                info.get("sector", "N/A")
+            )
+
+            st.divider()
+            st.subheader("Historical Performance")
+
+            # Calculate the 30-day moving average
+            data["MA30"] = data["Close"].rolling(30).mean()
+
+            # Create the stock performance graph
+            fig = go.Figure()
+
+            fig.add_trace(go.Scatter(
+                x=data.index,
+                y=data["Close"],
+                name="Closing Price",
+                line=dict(color="#4ADE80", width=2)
+            ))
+
+            fig.add_trace(go.Scatter(
+                x=data.index,
+                y=data["MA30"],
+                name="30-Day Moving Average",
+                line=dict(color="#60A5FA", width=2)
+            ))
+
+            fig.update_layout(
+                template="plotly_dark",
+                height=420,
+                paper_bgcolor="#101720",
+                plot_bgcolor="#101720",
+                hovermode="x unified",
+                yaxis=dict(side="right"),
+                xaxis=dict(showgrid=False),
+                legend=dict(orientation="h")
+            )
+
+            st.plotly_chart(fig, use_container_width=True)
+
+            # Display information about the company
+            st.subheader("About the Company")
+
+            st.write(
+                info.get(
+                    "longBusinessSummary",
+                    "Company description unavailable."
+                )
+            )
+
 
 # VIRTUAL TRADING PAGE
+
 elif page == "Virtual Trading":
     st.title("💰 Virtual Trading")
-    st.write("Practice investing with virtual money.")
+    st.caption("Practice investing without risking real money.")
+
+    # Initialize the virtual trading account
+    if "cash" not in st.session_state:
+        st.session_state.cash = 10000.0
+
+    if "holdings" not in st.session_state:
+        st.session_state.holdings = {}
+
+    if "transactions" not in st.session_state:
+        st.session_state.transactions = []
+
+    st.subheader("Place a Trade")
+
+    symbol = st.text_input("Stock Ticker", "AAPL").strip().upper()
+
+    shares = st.number_input(
+        "Number of Shares",
+        min_value=1,
+        step=1
+    )
+
+    if symbol:
+        data = yf.Ticker(symbol).history(period="5d")
+
+        if not data.empty:
+            price = float(data["Close"].iloc[-1])
+            cost = price * shares
+
+            col1, col2 = st.columns(2)
+
+            col1.metric("Stock Price", f"${price:,.2f}")
+            col2.metric("Transaction Value", f"${cost:,.2f}")
+
+            buy_col, sell_col = st.columns(2)
+
+            # Buy virtual shares
+            if buy_col.button("Buy Shares"):
+                if cost <= st.session_state.cash:
+                    st.session_state.cash -= cost
+
+                    st.session_state.holdings[symbol] = (
+                        st.session_state.holdings.get(symbol, 0)
+                        + shares
+                    )
+
+                    st.session_state.transactions.append({
+                        "Action": "BUY",
+                        "Stock": symbol,
+                        "Shares": shares,
+                        "Price": price,
+                        "Total": cost
+                    })
+
+                    st.success(f"Purchased {shares} shares of {symbol}!")
+
+                else:
+                    st.error("Insufficient funds.")
+
+            # Sell virtual shares
+            if sell_col.button("Sell Shares"):
+                owned = st.session_state.holdings.get(symbol, 0)
+
+                if shares <= owned:
+                    st.session_state.cash += cost
+                    st.session_state.holdings[symbol] -= shares
+
+                    if st.session_state.holdings[symbol] == 0:
+                        del st.session_state.holdings[symbol]
+
+                    st.session_state.transactions.append({
+                        "Action": "SELL",
+                        "Stock": symbol,
+                        "Shares": shares,
+                        "Price": price,
+                        "Total": cost
+                    })
+
+                    st.success(f"Sold {shares} shares of {symbol}!")
+
+                else:
+                    st.error("You do not own enough shares.")
+
+        else:
+            st.error("Stock data unavailable.")
+
+    st.divider()
+    st.subheader("📊 Portfolio Summary")
+
+    holdings_value = 0
+    portfolio_complete = True
+    portfolio_data = []
+
+    # Calculate the value of each holding
+    for ticker, quantity in st.session_state.holdings.items():
+
+        stock_data = yf.Ticker(ticker).history(period="5d")
+
+        if not stock_data.empty:
+            current_price = float(stock_data["Close"].iloc[-1])
+            value = current_price * quantity
+            holdings_value += value
+
+            portfolio_data.append({
+                "Stock": ticker,
+                "Shares": quantity,
+                "Price": current_price,
+                "Value": value
+            })
+
+        else:
+            portfolio_complete = False
+            st.warning(f"Price unavailable for {ticker}")
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric(
+        "Available Cash",
+        f"${st.session_state.cash:,.2f}"
+    )
+
+    if portfolio_complete:
+        total_value = st.session_state.cash + holdings_value
+        profit = total_value - 10000
+        return_pct = (profit / 10000) * 100
+
+        col2.metric(
+            "Portfolio Value",
+            f"${total_value:,.2f}",
+            f"{return_pct:+.2f}%"
+        )
+
+        col3.metric("Total Profit/Loss", f"${profit:,.2f}")
+
+    st.subheader("My Holdings")
+
+    if portfolio_data:
+        st.dataframe(portfolio_data, use_container_width=True)
+
+        fig = px.pie(
+            portfolio_data,
+            names="Stock",
+            values="Value",
+            title="Portfolio Allocation",
+            hole=0.5
+        )
+
+        st.plotly_chart(fig, use_container_width=True)
+
+    else:
+        st.info("You have no holdings yet.")
+
+    st.subheader("Transaction History")
+
+    if st.session_state.transactions:
+        st.dataframe(
+            st.session_state.transactions,
+            use_container_width=True
+        )
+    else:
+        st.info("No transactions yet.")
+
 
 # PREDICTIONS PAGE
+
 elif page == "Predictions":
-    st.title("🔮 Stock Predictions")
-    st.write("Explore mathematical stock prediction models.")
+    st.title("🔮 Stock Prediction Lab")
+    st.write("Explore mathematical stock forecasting models.")
+
+    symbol = st.text_input(
+        "Enter Stock Ticker", "AAPL"
+    ).strip().upper()
+
+    future_days = st.slider(
+        "Trading Days to Predict",
+        min_value=7,
+        max_value=30,
+        value=14
+    )
+
+    if st.button("Generate Prediction"):
+
+        data = yf.Ticker(symbol).history(period="6mo")
+        data = data.dropna(subset=["Close"])
+
+        if len(data) < 30:
+            st.error("Insufficient historical data.")
+
+        else:
+            prices = data["Close"].to_numpy()
+
+            # Assign a numerical value to each trading day
+            x = np.arange(len(prices))
+
+            # Calculate the slope and intercept
+            slope, intercept = np.polyfit(x, prices, 1)
+
+            # Calculate the historical trend line
+            fitted_prices = slope * x + intercept
+
+            # Generate future trading days
+            future_x = np.arange(
+                len(prices),
+                len(prices) + future_days
+            )
+
+            # Predict future prices using y = mx + b
+            predictions = slope * future_x + intercept
+
+            latest_price = float(prices[-1])
+            predicted_price = float(predictions[-1])
+
+            predicted_change = (
+                (predicted_price - latest_price)
+                / latest_price
+            ) * 100
+
+            col1, col2, col3 = st.columns(3)
+
+            col1.metric(
+                "Current Price",
+                f"${latest_price:,.2f}"
+            )
+
+            col2.metric(
+                "Estimated Future Price",
+                f"${predicted_price:,.2f}",
+                f"{predicted_change:+.2f}%"
+            )
+
+            col3.metric("Model Slope", f"{slope:.4f}")
+
+            # Create the prediction graph
+            fig = go.Figure()
+
+            fig.add_trace(go.Scatter(
+                x=x,
+                y=prices,
+                name="Historical Price",
+                line=dict(color="#4ADE80", width=2)
+            ))
+
+            fig.add_trace(go.Scatter(
+                x=x,
+                y=fitted_prices,
+                name="Regression Trend",
+                line=dict(color="#60A5FA", width=2)
+            ))
+
+            fig.add_trace(go.Scatter(
+                x=future_x,
+                y=predictions,
+                name="Predicted Price",
+                line=dict(
+                    color="#A78BFA",
+                    width=2,
+                    dash="dash"
+                )
+            ))
+
+            fig.update_layout(
+                template="plotly_dark",
+                height=420,
+                paper_bgcolor="#101720",
+                plot_bgcolor="#101720",
+                xaxis_title="Trading Day",
+                yaxis_title="Stock Price ($)",
+                yaxis=dict(side="right"),
+                hovermode="x unified"
+            )
+
+            st.plotly_chart(fig, use_container_width=True)
+
+            st.subheader("Mathematical Model")
+
+            st.latex("y = mx + b")
+
+            st.write(f"Slope (m): {slope:.4f}")
+            st.write(f"Y-intercept (b): {intercept:.4f}")
+
+            if slope > 0:
+                st.info("The historical regression trend is positive.")
+
+            elif slope < 0:
+                st.info("The historical regression trend is negative.")
+
+            else:
+                st.info("The historical regression trend is neutral.")
+
+            st.warning(
+                "This is an experimental mathematical forecast, "
+                "not investment advice or a guaranteed future price."
+            )
+
 
 # MARKET NEWS PAGE
+
 elif page == "Market News":
     st.title("📰 Market News")
-    st.write("Stay updated with financial market news.")
+    st.write("Stay updated with company-specific financial news.")
+
+    symbol = st.text_input(
+        "Search Company Ticker", "AAPL"
+    ).strip().upper()
+
+    if st.button("Find News"):
+
+        try:
+            stock = yf.Ticker(symbol)
+            news = stock.news
+
+            if not news:
+                st.warning("No news articles found.")
+
+            else:
+                st.subheader(f"Latest News for {symbol}")
+
+                for article in news[:10]:
+
+                    content = article.get("content", article)
+
+                    title = content.get(
+                        "title", "Untitled Article"
+                    )
+
+                    provider = content.get("provider") or {}
+
+                    publisher = provider.get(
+                        "displayName",
+                        content.get("publisher", "Unknown Source")
+                    )
+
+                    summary = content.get("summary", "")
+                    date = content.get("pubDate", "")
+
+                    canonical = content.get("canonicalUrl") or {}
+                    clickthrough = content.get("clickThroughUrl") or {}
+
+                    url = (
+                        canonical.get("url")
+                        or clickthrough.get("url")
+                        or content.get("link", "")
+                    )
+
+                    with st.container(border=True):
+
+                        st.subheader(title)
+                        st.caption(f"{publisher} | {date[:10]}")
+
+                        if summary:
+                            st.write(summary)
+
+                        if url:
+                            st.link_button(
+                                "Read Full Article",
+                                url
+                            )
+
+        except Exception:
+            st.error("Unable to retrieve news. Please try again.")
+
 
 
