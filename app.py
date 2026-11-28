@@ -2,6 +2,31 @@ import streamlit as st
 import yfinance as yf
 import plotly.express as px
 import plotly.graph_objects as go
+#Creates a visual sidebar to organize information within the app
+st.set_page_config(
+    page_title="StockPulse",
+    page_icon="📈",
+    layout="wide"
+)
+
+st.sidebar.title("📈 StockPulse")
+st.sidebar.caption("Your Financial Analytics Platform")
+
+page = st.sidebar.radio(
+    "Navigation",
+    [
+        "Dashboard",
+        "My Watchlist",
+        "Stock Analysis",
+        "Virtual Trading",
+        "Predictions",
+        "Market News"
+    ]
+)
+
+st.sidebar.divider()
+st.sidebar.caption("StockPulse | Version 1.0")
+
 if "portfolio_list" not in st.session_state:
     st.session_state.portfolio_list=[]
 st.title("📈 My Personal Stock Watchlist")
