@@ -29,8 +29,9 @@ st.sidebar.caption("StockPulse | Version 1.0")
 
 if "portfolio_list" not in st.session_state:
     st.session_state.portfolio_list=[]
-    if page == "My Watchlist": 
-        st.title("📈 My Personal Stock Watchlist")
+    
+if page == "My Watchlist": 
+    st.title("📈 My Personal Stock Watchlist")
         
         # Inputs to add a stock to your watchlist
         ticker = st.text_input("Enter Stock Ticker (e.g., AAPL, NVDA):").upper()
