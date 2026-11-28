@@ -160,10 +160,16 @@ elif page == "Dashboard":
 
     col1, col2, col3 = st.columns(3)
 
-    col1.metric("S&P 500", "Loading...")
-    col2.metric("NASDAQ", "Loading...")
-    col3.metric("Dow Jones", "Loading...")
+      # Download recent market index data
+    sp500 = yf.download("^GSPC", period="5d", multi_level_index=False)
+    nasdaq = yf.download("^IXIC", period="5d", multi_level_index=False)
+    dow = yf.download("^DJI", period="5d", multi_level_index=False)
 
+    # Display the latest closing values
+    col1.metric("S&P 500", f"{sp500['Close'].iloc[-1]:,.2f}")
+    col2.metric("NASDAQ", f"{nasdaq['Close'].iloc[-1]:,.2f}")
+    col3.metric("Dow Jones", f"{dow['Close'].iloc[-1]:,.2f}")
+    
 # STOCK ANALYSIS PAGE
 elif page == "Stock Analysis":
     st.title("📊 Stock Analysis")
