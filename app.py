@@ -108,3 +108,24 @@ if "portfolio_list" not in st.session_state:
                     yaxis_title="Stock Price ($)"
                 )        
                 st.plotly_chart(fig, use_container_width=True)
+# Creates new customizable tabs for each section under the dashboard
+elif page == "Dashboard":
+    st.title("📈 StockPulse Dashboard")
+    st.write("Welcome to your financial analytics platform!")
+
+elif page == "Stock Analysis":
+    st.title("📊 Stock Analysis")
+    st.write("Explore and analyze individual stocks.")
+
+elif page == "Virtual Trading":
+    st.title("💰 Virtual Trading")
+    st.write("Practice investing with virtual money.")
+
+elif page == "Predictions":
+    st.title("🔮 Stock Predictions")
+    st.write("Explore mathematical stock prediction models.")
+
+elif page == "Market News":
+    st.title("📰 Market News")
+    st.write("Stay updated with financial market news.")
+
