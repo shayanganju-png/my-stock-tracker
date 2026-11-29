@@ -414,30 +414,30 @@ elif page == "Dashboard":
 
     st.caption("Daily performance of selected popular US stocks")
 
-  popular_stocks = [
-    # Technology
-    "AAPL", "NVDA", "MSFT", "AMD", "INTC",
-    "ORCL", "IBM", "AVGO", "QCOM", "CRM",
-
-    # Consumer and entertainment
-    "AMZN", "TSLA", "NFLX", "DIS", "NKE",
-    "WMT", "COST", "MCD", "SBUX", "TGT",
-
-    # Communication
-    "META", "GOOGL", "SNAP", "VZ", "T",
-
-    # Banking and finance
-    "JPM", "BAC", "GS", "MS", "V",
-    "MA", "WFC", "AXP",
-
-    # Healthcare
-    "JNJ", "PFE", "UNH", "LLY", "ABBV",
-    "MRK", "CVS",
-
-    # Energy and industrial
-    "XOM", "CVX", "COP", "BA", "CAT",
-    "GE", "F", "GM", "UPS", "FDX"
-]
+         popular_stocks = [
+            # Technology
+            "AAPL", "NVDA", "MSFT", "AMD", "INTC",
+            "ORCL", "IBM", "AVGO", "QCOM", "CRM",
+        
+            # Consumer and entertainment
+            "AMZN", "TSLA", "NFLX", "DIS", "NKE",
+            "WMT", "COST", "MCD", "SBUX", "TGT",
+        
+            # Communication
+            "META", "GOOGL", "SNAP", "VZ", "T",
+        
+            # Banking and finance
+            "JPM", "BAC", "GS", "MS", "V",
+            "MA", "WFC", "AXP",
+        
+            # Healthcare
+            "JNJ", "PFE", "UNH", "LLY", "ABBV",
+            "MRK", "CVS",
+        
+            # Energy and industrial
+            "XOM", "CVX", "COP", "BA", "CAT",
+            "GE", "F", "GM", "UPS", "FDX"
+        ]
 
     movers = []
 
