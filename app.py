@@ -1,10 +1,12 @@
 
 import streamlit as st
+import learning_progress as lp
 import yfinance as yf
 import plotly.express as px
 import plotly.graph_objects as go
 import numpy as np
 from supabase import create_client
+
 
 # Creates a visual sidebar to organize information within the app
 st.set_page_config(
