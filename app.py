@@ -73,7 +73,7 @@ if st.session_state.user is None:
                     "if confirmation is required."
                 )
 
-         except Exception as e:
+             except Exception as e:
                 st.error(str(e))
 
     st.stop()
