@@ -116,17 +116,30 @@ if st.session_state.experience_level is None:
     st.stop()
 st.sidebar.caption("Your Financial Analytics Platform")
 
-page = st.sidebar.radio(
-    "Navigation",
-    [
+# Navigation based on experience level
+if st.session_state.experience_level == "Beginner":
+    pages = [
+        "Dashboard",
+        "Learn to Invest",
+        "Stock Market Glossary",
+        "Knowledge Quiz",
+        "My Watchlist",
+        "Stock Analysis",
+        "Virtual Trading",
+        "Market News"
+    ]
+else:
+    pages = [
         "Dashboard",
         "My Watchlist",
         "Stock Analysis",
         "Virtual Trading",
         "Predictions",
+        "Portfolio Analytics",
         "Market News"
     ]
-)
+
+page = st.sidebar.radio("Navigation", pages)
 
 st.sidebar.divider()
 st.sidebar.caption("Quantora | Version 1.0")
