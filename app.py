@@ -1605,7 +1605,7 @@ elif page == "Knowledge Quiz":
             st.metric("Score", f"{score}/{len(questions)}")
             st.progress(percentage / 100)
 
-                        old_xp = progress["xp"]
+old_xp = progress["xp"]
 
             progress = lp.complete_quiz(
                 supabase,
