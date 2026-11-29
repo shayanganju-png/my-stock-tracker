@@ -1607,7 +1607,7 @@ elif page == "Knowledge Quiz":
 
 old_xp = progress["xp"]
 
-            progress = lp.complete_quiz(
+    progress = lp.complete_quiz(
                 supabase,
                 progress,
                 level,
