@@ -4,15 +4,20 @@ import yfinance as yf
 import plotly.express as px
 import plotly.graph_objects as go
 import numpy as np
+from supabase import create_client
 
 # Creates a visual sidebar to organize information within the app
 st.set_page_config(
-    page_title="StockPulse",
+    page_title="QuanTora",
     page_icon="📈",
     layout="wide"
 )
-
-st.sidebar.title("📈 StockPulse")
+# Connect QuanTora to Supabase
+supabase = create_client(
+    st.secrets["SUPABASE_URL"],
+    st.secrets["SUPABASE_KEY"]
+)
+st.sidebar.title("📈 QuanTora")
 st.sidebar.caption("Your Financial Analytics Platform")
 
 page = st.sidebar.radio(
@@ -28,7 +33,7 @@ page = st.sidebar.radio(
 )
 
 st.sidebar.divider()
-st.sidebar.caption("StockPulse | Version 1.0")
+st.sidebar.caption("Quantora | Version 1.0")
 
 # Initialize the portfolio list
 if "portfolio_list" not in st.session_state:
@@ -263,7 +268,7 @@ elif page == "Dashboard":
     st.caption("Your financial overview at a glance")
 
     with st.expander("👋 New to investing? Start here!"):
-        st.write("Welcome to StockPulse!")
+        st.write("Welcome to Quantora!")
 
         st.markdown("""
         **Follow these steps to get started:**
@@ -637,7 +642,7 @@ elif page == "Dashboard":
         )
 
     st.caption(
-        "StockPulse | Market data provided by Yahoo Finance. "
+        "Quantora | Market data provided by Yahoo Finance. "
         "Prices may be delayed."
     )
 
