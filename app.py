@@ -262,6 +262,21 @@ elif page == "Dashboard":
     st.title("Market Dashboard")
     st.caption("Your financial overview at a glance")
 
+        with st.expander("👋 New to investing? Start here!"):
+        st.write("Welcome to StockPulse!")
+
+        st.markdown("""
+        **Follow these steps to get started:**
+
+        1. Learn how the stock market works.
+        2. Explore companies using Stock Analysis.
+        3. Add interesting stocks to My Watchlist.
+        4. Practise investing using Virtual Trading.
+        5. Track your progress without risking real money.
+        """)
+
+        st.info("All trades are simulated. No real money is required.")
+
     # MARKET OVERVIEW
     st.subheader("Market Overview")
 
