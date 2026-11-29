@@ -1603,7 +1603,7 @@ elif page == "Knowledge Quiz":
                 st.balloons()
                 st.success("Perfect score! Excellent work.")
 
-elif percentage >= 60:
+            elif percentage >= 60:
                 st.success("Good work! Keep practising.")
 
             else:
