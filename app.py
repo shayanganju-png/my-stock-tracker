@@ -257,49 +257,355 @@ if page == "My Watchlist":
                 st.plotly_chart(fig, use_container_width=True)
 
 # DASHBOARD PAGE
+
 elif page == "Dashboard":
-    st.title("📈 StockPulse Dashboard")
-    st.write("Welcome to your financial analytics platform!")
+    st.title("Market Dashboard")
+    st.caption("Your financial overview at a glance")
+
+    # MARKET OVERVIEW
+    st.subheader("Market Overview")
+
+    indices = {
+        "S&P 500": "^GSPC",
+        "NASDAQ": "^IXIC",
+        "Dow Jones": "^DJI"
+    }
+
+    columns = st.columns(3)
+
+    # Display market indices and daily percentage changes
+    for col, (name, ticker) in zip(columns, indices.items()):
+
+        data = yf.Ticker(ticker).history(period="1mo")
+
+        with col:
+            with st.container(border=True):
+
+                if len(data) >= 2:
+
+                    current = float(data["Close"].iloc[-1])
+                    previous = float(data["Close"].iloc[-2])
+
+                    change = ((current - previous) / previous) * 100
+
+                    st.metric(
+                        name,
+                        f"{current:,.2f}",
+                        f"{change:+.2f}%"
+                    )
+
+                    color = "#22C55E" if change >= 0 else "#EF4444"
+
+                    mini_chart = go.Figure()
+
+                    mini_chart.add_trace(go.Scatter(
+                        x=data.index,
+                        y=data["Close"],
+                        mode="lines",
+                        line=dict(color=color, width=2)
+                    ))
+
+                    mini_chart.update_layout(
+                        height=90,
+                        margin=dict(l=0, r=0, t=0, b=0),
+                        paper_bgcolor="rgba(0,0,0,0)",
+                        plot_bgcolor="rgba(0,0,0,0)",
+                        xaxis=dict(visible=False),
+                        yaxis=dict(visible=False),
+                        showlegend=False
+                    )
+
+                    st.plotly_chart(
+                        mini_chart,
+                        use_container_width=True,
+                        config={"displayModeBar": False}
+                    )
+
+                else:
+                    st.metric(name, "Unavailable")
 
     st.divider()
-    st.subheader("🌎 Market Overview")
 
-    col1, col2, col3 = st.columns(3)
+    # INTERACTIVE MARKET PERFORMANCE
+    st.subheader("Market Performance")
 
-    # Download recent market index data
-    sp500 = yf.download(
-        "^GSPC",
-        period="5d",
-        multi_level_index=False
+    col1, col2 = st.columns([1, 2])
+
+    with col1:
+        selected_market = st.selectbox(
+            "Select Market",
+            list(indices.keys())
+        )
+
+    with col2:
+        time_range = st.radio(
+            "Time Range",
+            ["1D", "1W", "1M", "1Y", "5Y"],
+            index=2,
+            horizontal=True
+        )
+
+    ranges = {
+        "1D": ("1d", "5m"),
+        "1W": ("5d", "30m"),
+        "1M": ("1mo", "1d"),
+        "1Y": ("1y", "1d"),
+        "5Y": ("5y", "1wk")
+    }
+
+    period, interval = ranges[time_range]
+
+    market_data = yf.Ticker(
+        indices[selected_market]
+    ).history(
+        period=period,
+        interval=interval
     )
 
-    nasdaq = yf.download(
-        "^IXIC",
-        period="5d",
-        multi_level_index=False
+    if not market_data.empty:
+
+        fig = go.Figure()
+
+        fig.add_trace(go.Scatter(
+            x=market_data.index,
+            y=market_data["Close"],
+            mode="lines",
+            line=dict(
+                color="#38BDF8",
+                width=2
+            ),
+            hovertemplate="%{x}<br>Value: %{y:,.2f}<extra></extra>"
+        ))
+
+        fig.update_layout(
+            template="plotly_dark",
+            height=350,
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+            margin=dict(l=10, r=10, t=10, b=10),
+            hovermode="x unified",
+            showlegend=False,
+            xaxis=dict(
+                type="category",
+                nticks=6,
+                showgrid=False,
+                tickangle=0
+            ),
+            yaxis=dict(
+                side="right",
+                gridcolor="#263449",
+                tickformat=",.0f"
+            )
+        )
+
+        st.plotly_chart(
+            fig,
+            use_container_width=True,
+            config={"displayModeBar": False}
+        )
+
+    else:
+        st.warning("Market data is currently unavailable.")
+
+    st.divider()
+
+    # STOCK MARKET MOVERS
+    st.subheader("Market Movers")
+
+    st.caption("Daily performance of selected popular US stocks")
+
+    popular_stocks = [
+        "AAPL", "NVDA", "MSFT", "TSLA",
+        "AMZN", "META", "GOOGL", "AMD",
+        "NFLX", "JPM"
+    ]
+
+    movers = []
+
+    # Calculate daily returns
+    for symbol in popular_stocks:
+
+        data = yf.Ticker(symbol).history(period="5d")
+
+        if len(data) >= 2:
+
+            current = float(data["Close"].iloc[-1])
+            previous = float(data["Close"].iloc[-2])
+
+            change = ((current - previous) / previous) * 100
+
+            movers.append({
+                "Stock": symbol,
+                "Price": current,
+                "Change": change
+            })
+
+    # Separate positive and negative returns
+    gainers = sorted(
+        [stock for stock in movers if stock["Change"] > 0],
+        key=lambda stock: stock["Change"],
+        reverse=True
+    )[:5]
+
+    losers = sorted(
+        [stock for stock in movers if stock["Change"] < 0],
+        key=lambda stock: stock["Change"]
+    )[:5]
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        with st.container(border=True):
+
+            st.subheader("Top Gainers")
+
+            if not gainers:
+                st.caption("No gainers in the selected stocks.")
+
+            for stock in gainers:
+
+                left, right = st.columns(2)
+
+                left.write(f"**{stock['Stock']}**")
+
+                right.markdown(
+                    f":green[{stock['Change']:+.2f}%]"
+                )
+
+                left.caption(f"${stock['Price']:,.2f}")
+
+                st.divider()
+
+    with col2:
+        with st.container(border=True):
+
+            st.subheader("Top Losers")
+
+            if not losers:
+                st.caption("No losers in the selected stocks.")
+
+            for stock in losers:
+
+                left, right = st.columns(2)
+
+                left.write(f"**{stock['Stock']}**")
+
+                right.markdown(
+                    f":red[{stock['Change']:+.2f}%]"
+                )
+
+                left.caption(f"${stock['Price']:,.2f}")
+
+                st.divider()
+
+    st.divider()
+
+    # PERSONAL PORTFOLIO OVERVIEW
+    st.subheader("Your Portfolio")
+
+    cash = st.session_state.get("cash", 10000.0)
+    holdings = st.session_state.get("holdings", {})
+
+    holdings_value = 0
+    portfolio_complete = True
+
+    # Calculate the current value of owned shares
+    for symbol, quantity in holdings.items():
+
+        data = yf.Ticker(symbol).history(period="5d")
+
+        if not data.empty:
+
+            price = float(data["Close"].iloc[-1])
+            holdings_value += price * quantity
+
+        else:
+            portfolio_complete = False
+
+    total_value = cash + holdings_value
+
+    profit = total_value - 10000
+
+    total_return = (profit / 10000) * 100
+
+    watchlist_count = len(
+        st.session_state.portfolio_list
     )
 
-    dow = yf.download(
-        "^DJI",
-        period="5d",
-        multi_level_index=False
+    col1, col2, col3, col4 = st.columns(4)
+
+    col1.metric(
+        "Available Cash",
+        f"${cash:,.2f}"
     )
 
-    # Display the latest closing values
-    if not sp500.empty:
-        col1.metric("S&P 500", f"{sp500['Close'].iloc[-1]:,.2f}")
-    else:
-        col1.metric("S&P 500", "Unavailable")
+    if portfolio_complete:
 
-    if not nasdaq.empty:
-        col2.metric("NASDAQ", f"{nasdaq['Close'].iloc[-1]:,.2f}")
-    else:
-        col2.metric("NASDAQ", "Unavailable")
+        col2.metric(
+            "Portfolio Value",
+            f"${total_value:,.2f}"
+        )
 
-    if not dow.empty:
-        col3.metric("Dow Jones", f"{dow['Close'].iloc[-1]:,.2f}")
+        col3.metric(
+            "Total Return",
+            f"{total_return:+.2f}%"
+        )
+
     else:
-        col3.metric("Dow Jones", "Unavailable")
+
+        col2.metric("Portfolio Value", "Unavailable")
+        col3.metric("Total Return", "Unavailable")
+
+    col4.metric(
+        "Watched Stocks",
+        watchlist_count
+    )
+
+    st.divider()
+
+    # WATCHLIST OVERVIEW
+    st.subheader("Your Watchlist")
+
+    watchlist = st.session_state.portfolio_list
+
+    if watchlist:
+
+        watchlist_data = []
+
+        for item in watchlist:
+
+            symbol = item["symbol"]
+            target = item["buy_price"]
+
+            data = yf.Ticker(symbol).history(period="5d")
+
+            if not data.empty:
+
+                price = float(data["Close"].iloc[-1])
+
+                watchlist_data.append({
+                    "Stock": symbol,
+                    "Latest Price": f"${price:,.2f}",
+                    "Target Price": f"${target:,.2f}",
+                    "Status": "Target Reached" if price <= target else "Above Target"
+                })
+
+        st.dataframe(
+            watchlist_data,
+            use_container_width=True,
+            hide_index=True
+        )
+
+    else:
+        st.info(
+            "Add stocks to My Watchlist to see them here."
+        )
+
+    st.caption(
+        "StockPulse | Market data provided by Yahoo Finance. "
+        "Prices may be delayed."
+    )
+
 
 # STOCK ANALYSIS PAGE
 
