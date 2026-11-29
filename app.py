@@ -148,7 +148,11 @@ page = st.sidebar.radio("Navigation", pages)
 
 st.sidebar.divider()
 st.sidebar.caption("Quantora | Version 1.0")
+user_id = str(st.session_state.user.id)
 
+progress = lp.load_progress(supabase, user_id)
+
+lp.show_progress_sidebar(progress)
 # Initialize the portfolio list
 if "portfolio_list" not in st.session_state:
     st.session_state.portfolio_list = []
