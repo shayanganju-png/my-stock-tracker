@@ -60,8 +60,7 @@ if st.session_state.user is None:
             type="password",
             key="register_password"
         )
-
-                     if st.button("Create Account"):
+        if st.button("Create Account"):
             try:
                 response = supabase.auth.sign_up({
                     "email": new_email,
