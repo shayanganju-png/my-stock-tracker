@@ -17,6 +17,66 @@ supabase = create_client(
     st.secrets["SUPABASE_URL"],
     st.secrets["SUPABASE_KEY"]
 )
+# Initialize user login status
+if "user" not in st.session_state:
+    st.session_state.user = None
+
+# Registration and login page
+if st.session_state.user is None:
+
+    st.title("Welcome to QuanTora")
+    st.caption("Learn. Analyze. Simulate.")
+
+    login_tab, register_tab = st.tabs(
+        ["Log In", "Create Account"]
+    )
+
+    with login_tab:
+        email = st.text_input("Email", key="login_email")
+        password = st.text_input(
+            "Password",
+            type="password",
+            key="login_password"
+        )
+
+        if st.button("Log In"):
+            try:
+                response = supabase.auth.sign_in_with_password({
+                    "email": email,
+                    "password": password
+                })
+
+                st.session_state.user = response.user
+                st.rerun()
+
+            except Exception:
+                st.error("Unable to log in. Check your credentials.")
+
+    with register_tab:
+        new_email = st.text_input("Email", key="register_email")
+
+        new_password = st.text_input(
+            "Create Password",
+            type="password",
+            key="register_password"
+        )
+
+        if st.button("Create Account"):
+            try:
+                response = supabase.auth.sign_up({
+                    "email": new_email,
+                    "password": new_password
+                })
+
+                st.success(
+                    "Registration submitted! Check your email "
+                    "if confirmation is required."
+                )
+
+            except Exception:
+                st.error("Unable to create account.")
+
+    st.stop()
 st.sidebar.title("📈 QuanTora")
 st.sidebar.caption("Your Financial Analytics Platform")
 
