@@ -61,7 +61,7 @@ if st.session_state.user is None:
             key="register_password"
         )
 
-        if st.button("Create Account"):
+                     if st.button("Create Account"):
             try:
                 response = supabase.auth.sign_up({
                     "email": new_email,
@@ -72,9 +72,9 @@ if st.session_state.user is None:
                     "Registration submitted! Check your email "
                     "if confirmation is required."
                 )
-             except Exception as e:
-                st.error(str(e))
 
+            except Exception as e:
+                st.error(str(e))
     st.stop()
 st.sidebar.title("📈 QuanTora")
 st.sidebar.caption("Your Financial Analytics Platform")
