@@ -1229,6 +1229,405 @@ elif page == "Market News":
 
         except Exception:
             st.error("Unable to retrieve news. Please try again.")
+elif page == "Learn to Invest":
 
+    st.title("Learn to Invest")
+    st.caption("Build your investing knowledge from the ground up.")
+
+    lessons = {
+        "1. What is a Stock?":
+            "A stock represents a small ownership share in a company. "
+            "When you purchase a stock, you become a shareholder.",
+
+        "2. How the Stock Market Works":
+            "The stock market allows investors to buy and sell shares "
+            "of publicly traded companies.",
+
+        "3. Why Stock Prices Change":
+            "Stock prices change based on supply, demand, company "
+            "performance, economic conditions and investor expectations.",
+
+        "4. Risk and Return":
+            "Investing involves risk. Higher potential returns often "
+            "come with greater uncertainty and potential losses.",
+
+        "5. Diversification":
+            "Diversification means spreading investments across "
+            "different companies, industries and asset types.",
+
+        "6. Understanding ETFs":
+            "An ETF is an exchange-traded fund that can hold a "
+            "collection of stocks, bonds or other investments.",
+
+        "7. Dividends":
+            "Dividends are payments that some companies distribute "
+            "to their shareholders.",
+
+        "8. Reading Stock Charts":
+            "Stock charts display historical price movements. "
+            "They help investors understand past performance.",
+
+        "9. Market Orders and Limit Orders":
+            "A market order executes at the available market price. "
+            "A limit order specifies a maximum buying price or "
+            "minimum selling price.",
+
+        "10. Virtual Trading":
+            "Virtual trading allows you to practise buying and "
+            "selling stocks using simulated money."
+    }
+
+    if "completed_lessons" not in st.session_state:
+        st.session_state.completed_lessons = []
+
+    completed = len(st.session_state.completed_lessons)
+
+    st.metric("Lessons Completed", f"{completed}/{len(lessons)}")
+    st.progress(completed / len(lessons))
+
+    st.divider()
+
+    selected_lesson = st.selectbox(
+        "Choose a lesson",
+        list(lessons.keys())
+    )
+
+    with st.container(border=True):
+
+        st.subheader(selected_lesson)
+        st.write(lessons[selected_lesson])
+
+        if selected_lesson in st.session_state.completed_lessons:
+            st.success("Lesson completed!")
+
+        else:
+            if st.button("Mark as Complete"):
+                st.session_state.completed_lessons.append(
+                    selected_lesson
+                )
+                st.rerun()
+
+    st.info(
+        "Test your understanding in the Knowledge Quiz "
+        "after completing your lessons."
+    )
+elif page == "Stock Market Glossary":
+
+    st.title("Stock Market Glossary")
+    st.caption("Understand the language of investing.")
+
+    glossary = {
+        "Stock": "A share of ownership in a company.",
+
+        "Share": "An individual unit of company ownership.",
+
+        "ETF": "An investment fund traded on a stock exchange.",
+
+        "Dividend": "A payment made by a company to shareholders.",
+
+        "Bull Market": "A period of generally rising market prices.",
+
+        "Bear Market": "A period of substantial market declines.",
+
+        "Portfolio": "A collection of investments owned by an investor.",
+
+        "Volatility": "The degree to which an investment's price fluctuates.",
+
+        "Market Cap": "The total market value of a company's outstanding shares.",
+
+        "P/E Ratio": "A company's share price divided by earnings per share.",
+
+        "EPS": "Earnings per share.",
+
+        "Volume": "The number of shares traded during a period.",
+
+        "Ticker": "A symbol used to identify a publicly traded security.",
+
+        "Diversification": "Spreading investments to reduce concentration risk.",
+
+        "Capital Gain": "A profit made when selling an investment above its purchase price.",
+
+        "Capital Loss": "A loss made when selling an investment below its purchase price.",
+
+        "NASDAQ": "A stock exchange. The Nasdaq Composite is an index of Nasdaq-listed stocks.",
+
+        "S&P 500": "An index tracking approximately 500 leading US companies.",
+
+        "Dow Jones": "An index tracking 30 major US companies.",
+
+        "Liquidity": "How easily an asset can be bought or sold without significantly affecting its price.",
+
+        "Market Order": "An order to buy or sell at the available market price.",
+
+        "Limit Order": "An order to trade at a specified price or better.",
+
+        "ROI": "Return on investment, usually expressed as a percentage.",
+
+        "Moving Average": "The average price of an asset over a selected period.",
+
+        "IPO": "An initial public offering, when a company first offers shares to the public."
+    }
+
+    search = st.text_input(
+        "Search financial terms",
+        placeholder="Example: Dividend"
+    )
+
+    results = {
+        term: definition
+        for term, definition in glossary.items()
+        if search.lower() in term.lower()
+        or search.lower() in definition.lower()
+    }
+
+    st.caption(f"{len(results)} terms found")
+
+    for term, definition in sorted(results.items()):
+
+        with st.expander(term):
+            st.write(definition)
+
+    if not results:
+        st.warning("No matching terms found.")
+elif page == "Knowledge Quiz":
+
+    st.title("Knowledge Quiz")
+    st.caption("Test your investing knowledge and track your progress.")
+
+    quizzes = {
+
+        "Level 1 - Fundamentals": [
+
+            (
+                "What does owning a stock represent?",
+                ["A bank loan", "Ownership in a company",
+                 "A guaranteed profit", "A savings account"],
+                1,
+                "Stocks represent partial ownership in a company."
+            ),
+
+            (
+                "What is a dividend?",
+                ["A company payment to shareholders",
+                 "A trading fee", "A stock market crash",
+                 "A type of loan"],
+                0,
+                "Some companies distribute dividends to shareholders."
+            ),
+
+            (
+                "What is a bull market?",
+                ["A falling market", "A closed market",
+                 "A generally rising market", "A stock exchange"],
+                2,
+                "A bull market describes a period of generally rising prices."
+            ),
+
+            (
+                "What is a stock ticker?",
+                ["A password", "A company identification symbol",
+                 "A dividend payment", "A trading fee"],
+                1,
+                "Ticker symbols identify publicly traded securities."
+            ),
+
+            (
+                "Are stock market profits guaranteed?",
+                ["Yes", "Only on Mondays",
+                 "Only for large companies", "No"],
+                3,
+                "All stock investments involve risk."
+            )
+        ],
+
+        "Level 2 - Investing Concepts": [
+
+            (
+                "What is diversification?",
+                ["Buying one stock", "Borrowing money",
+                 "Spreading investments across assets",
+                 "Selling every investment"],
+                2,
+                "Diversification helps reduce concentration risk."
+            ),
+
+            (
+                "What does ETF stand for?",
+                ["Exchange-Traded Fund", "Electronic Trading Fee",
+                 "Estimated Total Finance", "Equity Transfer Formula"],
+                0,
+                "ETFs are investment funds traded on exchanges."
+            ),
+
+            (
+                "What does high volatility mean?",
+                ["Guaranteed returns", "No price movement",
+                 "Low trading fees", "Large price fluctuations"],
+                3,
+                "Volatility measures the degree of price fluctuations."
+            ),
+
+            (
+                "What is market capitalization?",
+                ["Company debt", "Total market value of outstanding shares",
+                 "Annual revenue", "Daily trading volume"],
+                1,
+                "Market cap equals share price times outstanding shares."
+            ),
+
+            (
+                "What does the S&P 500 track?",
+                ["Approximately 500 leading US companies",
+                 "Every company worldwide", "Only Canadian banks",
+                 "Cryptocurrencies"],
+                0,
+                "The S&P 500 is a major US stock market index."
+            )
+        ],
+
+        "Level 3 - Applied Knowledge": [
+
+            (
+                "You buy a stock for $100 and sell it for $120. "
+                "What is your return before fees?",
+                ["10%", "120%", "20%", "5%"],
+                2,
+                "The return is (120 - 100) / 100 x 100 = 20%."
+            ),
+
+            (
+                "A company has 1 million shares worth $10 each. "
+                "What is its market cap?",
+                ["$1 million", "$10 million",
+                 "$100 million", "$100,000"],
+                1,
+                "Market cap = 1,000,000 x $10 = $10 million."
+            ),
+
+            (
+                "A stock falls from $50 to $40. "
+                "What is the percentage loss?",
+                ["10%", "25%", "40%", "20%"],
+                3,
+                "The loss is (50 - 40) / 50 x 100 = 20%."
+            ),
+
+            (
+                "Which order specifies a maximum buying price?",
+                ["Limit order", "Market order",
+                 "Dividend order", "Portfolio order"],
+                0,
+                "A buy limit order specifies the maximum purchase price."
+            ),
+
+            (
+                "A stock costs $100 and has earnings per share "
+                "of $5. What is its P/E ratio?",
+                ["5", "50", "20", "100"],
+                2,
+                "P/E ratio = share price / earnings per share = 20."
+            )
+        ]
+    }
+
+    level = st.selectbox(
+        "Select Difficulty",
+        list(quizzes.keys())
+    )
+
+    questions = quizzes[level]
+
+    if "quiz_best_scores" not in st.session_state:
+        st.session_state.quiz_best_scores = {}
+
+    best_score = st.session_state.quiz_best_scores.get(level, 0)
+
+    st.metric(
+        "Personal Best",
+        f"{best_score}/{len(questions)}"
+    )
+
+    st.divider()
+
+    answers = []
+
+    with st.form(key=f"quiz_{level}"):
+
+        for i, question in enumerate(questions):
+
+            question_text, options, correct, explanation = question
+
+            st.markdown(f"**Question {i + 1}**")
+            st.write(question_text)
+
+            answer = st.radio(
+                "Choose your answer",
+                options,
+                index=None,
+                key=f"{level}_{i}"
+            )
+
+            answers.append(answer)
+
+            st.divider()
+
+        submitted = st.form_submit_button("Submit Quiz")
+
+    if submitted:
+
+        if None in answers:
+            st.warning("Please answer every question.")
+
+        else:
+
+            score = 0
+
+            for i, question in enumerate(questions):
+
+                question_text, options, correct, explanation = question
+
+                if answers[i] == options[correct]:
+                    score += 1
+
+            percentage = score / len(questions) * 100
+
+            st.subheader("Your Results")
+
+            st.metric("Score", f"{score}/{len(questions)}")
+            st.progress(percentage / 100)
+
+            if score > best_score:
+                st.session_state.quiz_best_scores[level] = score
+
+            if percentage == 100:
+                st.balloons()
+                st.success("Perfect score! Excellent work.")
+
+elif percentage >= 60:
+                st.success("Good work! Keep practising.")
+
+            else:
+                st.info("Review the learning lessons and try again.")
+
+            st.subheader("Answer Review")
+
+            for i, question in enumerate(questions):
+
+                question_text, options, correct, explanation = question
+
+                with st.container(border=True):
+
+                    st.write(f"Question {i + 1}: {question_text}")
+
+                    if answers[i] == options[correct]:
+                        st.success("Correct!")
+
+                    else:
+                        st.error("Incorrect")
+                        st.write(
+                            f"Correct answer: {options[correct]}"
+                        )
+
+                    st.caption(explanation)
 
 
