@@ -1605,9 +1605,9 @@ elif page == "Knowledge Quiz":
             st.metric("Score", f"{score}/{len(questions)}")
             st.progress(percentage / 100)
 
-old_xp = progress["xp"]
+            old_xp = progress["xp"]
 
-    progress = lp.complete_quiz(
+            progress = lp.complete_quiz(
                 supabase,
                 progress,
                 level,
@@ -1615,6 +1615,12 @@ old_xp = progress["xp"]
             )
 
             earned_xp = progress["xp"] - old_xp
+
+            if earned_xp > 0:
+                st.success(f"⭐ You earned {earned_xp} XP!")
+
+            st.session_state.quiz_best_scores = progress["quiz_scores"]
+
 
             if earned_xp > 0:
                 st.success(f"⭐ You earned {earned_xp} XP!")
