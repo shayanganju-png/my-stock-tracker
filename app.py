@@ -15,10 +15,13 @@ st.set_page_config(
     layout="wide"
 )
 # Connect QuanTora to Supabase
-supabase = create_client(
-    st.secrets["SUPABASE_URL"],
-    st.secrets["SUPABASE_KEY"]
-)
+if "supabase" not in st.session_state:
+    st.session_state.supabase = create_client(
+        st.secrets["SUPABASE_URL"],
+        st.secrets["SUPABASE_KEY"]
+    )
+
+supabase = st.session_state.supabase
 # Initialize user login status
 if "user" not in st.session_state:
     st.session_state.user = None
