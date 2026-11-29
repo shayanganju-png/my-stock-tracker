@@ -152,7 +152,6 @@ user_id = str(st.session_state.user.id)
 
 progress = lp.load_progress(supabase, user_id)
 
-lp.show_progress_sidebar(progress)
 # Initialize the portfolio list
 if "portfolio_list" not in st.session_state:
     st.session_state.portfolio_list = []
@@ -1621,12 +1620,6 @@ elif page == "Knowledge Quiz":
 
             st.session_state.quiz_best_scores = progress["quiz_scores"]
 
-
-            if earned_xp > 0:
-                st.success(f"⭐ You earned {earned_xp} XP!")
-
-            st.session_state.quiz_best_scores = progress["quiz_scores"]
-
             if percentage == 100:
                 st.balloons()
                 st.success("Perfect score! Excellent work.")
@@ -1657,5 +1650,5 @@ elif page == "Knowledge Quiz":
                         )
 
                     st.caption(explanation)
-
+lp.show_progress_sidebar(progress)
 
