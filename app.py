@@ -262,7 +262,7 @@ elif page == "Dashboard":
     st.title("Market Dashboard")
     st.caption("Your financial overview at a glance")
 
-        with st.expander("👋 New to investing? Start here!"):
+    with st.expander("👋 New to investing? Start here!"):
         st.write("Welcome to StockPulse!")
 
         st.markdown("""
