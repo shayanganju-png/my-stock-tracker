@@ -73,8 +73,8 @@ if st.session_state.user is None:
                     "if confirmation is required."
                 )
 
-            except Exception:
-                st.error("Unable to create account.")
+         except Exception as e:
+    st.error(str(e))
 
     st.stop()
 st.sidebar.title("📈 QuanTora")
