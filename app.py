@@ -72,7 +72,6 @@ if st.session_state.user is None:
                     "Registration submitted! Check your email "
                     "if confirmation is required."
                 )
-
              except Exception as e:
                 st.error(str(e))
 
