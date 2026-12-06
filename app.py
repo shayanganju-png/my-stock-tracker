@@ -1,6 +1,7 @@
 
 import streamlit as st
 import learning_progress as lp
+import learning_academy as la
 import yfinance as yf
 import plotly.express as px
 import plotly.graph_objects as go
