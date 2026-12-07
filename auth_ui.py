@@ -151,7 +151,7 @@ def show_auth(supabase):
             # Registration section
             with register_tab:
 
-with st.form("register_form", border=False):
+                with st.form("register_form", border=False):
 
                     new_email = st.text_input(
                         "Email Address",
