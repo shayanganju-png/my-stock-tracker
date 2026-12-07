@@ -85,44 +85,25 @@ if st.session_state.user is None:
     st.stop()
 st.sidebar.title("📈 QuanTora")
 # Initialize the user's experience level
+
+# Initialize the user's experience level
 if "experience_level" not in st.session_state:
     st.session_state.experience_level = None
 
 # Display the onboarding page
 if st.session_state.experience_level is None:
 
-    st.title("Welcome to QuanTora")
-    st.subheader("What's your investing experience?")
-    st.write("Choose your personalized investing journey.")
+    profile = ob.show_onboarding()
 
-    col1, col2 = st.columns(2)
-
-    with col1:
-        with st.container(border=True):
-            st.header("🎓 Beginner")
-            st.write("I'm new to investing.")
-            st.write("✓ Learn stock market fundamentals")
-            st.write("✓ Practice virtual trading")
-            st.write("✓ Explore beginner-friendly analysis")
-
-            if st.button("Choose Beginner"):
-                st.session_state.experience_level = "Beginner"
-                st.rerun()
-
-    with col2:
-        with st.container(border=True):
-            st.header("📊 Experienced")
-            st.write("I have investing experience.")
-            st.write("✓ Advanced stock analysis")
-            st.write("✓ Mathematical predictions")
-            st.write("✓ Portfolio analytics")
-
-            if st.button("Choose Experienced"):
-                st.session_state.experience_level = "Experienced"
-                st.rerun()
+    if profile is not None:
+        st.session_state.experience_level = profile["mode"]
+        st.session_state.onboarding_profile = profile
+        st.rerun()
 
     st.stop()
+
 st.sidebar.caption("Your Financial Analytics Platform")
+
 
 # Navigation based on experience level
 if st.session_state.experience_level == "Beginner":
