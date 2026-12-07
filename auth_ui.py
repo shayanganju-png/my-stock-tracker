@@ -1,27 +1,28 @@
 
 import streamlit as st
 from textwrap import dedent
-
+import plotly.graph_objects as go
 
 def show_auth(supabase):
 
-    left, right = st.columns([1.2, 1], gap="large")
+    left, right = st.columns(    
+        [1.2, 1],    
+        gap="large",    
+        vertical_alignment="center" )
 
     # Left side - QuanTora branding
     with left:
 
         st.html(dedent("""
-            <div style="padding: 35px 10px;">
+            <div style="padding: 10px 10px;">
 
                 <h1 style="font-size:45px;">
                     Quan<span style="color:#34D399;">Tora</span>
                 </h1>
 
-                <p style="
-                    color:#34D399;
-                    font-weight:600;
-                    letter-spacing:2px;
-                ">
+                <p style="color:#34D399;
+                          font-weight:600;
+                          letter-spacing:2px;">
                     LEARN. ANALYZE. SIMULATE.
                 </p>
 
@@ -30,11 +31,9 @@ def show_auth(supabase):
                     Invest with knowledge.
                 </h1>
 
-                <p style="
-                    color:#94A3B8;
-                    font-size:18px;
-                    line-height:1.8;
-                ">
+                <p style="color:#94A3B8;
+                          font-size:18px;
+                          line-height:1.8;">
                     Discover the stock market, develop your
                     financial knowledge and practise trading
                     without risking real money.
@@ -44,46 +43,40 @@ def show_auth(supabase):
         """))
 
         # Decorative financial chart
-        st.html(dedent("""
-            <svg viewBox="0 0 500 160"
-                 style="width:100%;">
+        fig = go.Figure()
 
-                <defs>
-                    <linearGradient id="chartFill"
-                        x1="0" y1="0" x2="0" y2="1">
+        fig.add_trace(go.Scatter(
+            x=list(range(13)),
+            y=[20, 30, 25, 45, 38, 60, 52,
+               75, 66, 90, 82, 105, 120],
+            mode="lines",
+            line=dict(
+                color="#34D399",
+                width=3,
+                shape="spline"
+            ),
+            fill="tozeroy",
+            fillcolor="rgba(16,185,129,0.10)",
+            hoverinfo="skip"
+        ))
 
-                        <stop offset="0%"
-                            stop-color="#10B981"
-                            stop-opacity="0.3"/>
+        fig.update_layout(
+            height=180,
+            margin=dict(l=0, r=0, t=0, b=0),
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+            xaxis=dict(visible=False, fixedrange=True),
+            yaxis=dict(visible=False, fixedrange=True),
+            showlegend=False
+        )
 
-                        <stop offset="100%"
-                            stop-color="#10B981"
-                            stop-opacity="0"/>
+        st.plotly_chart(
+            fig,
+            use_container_width=True,
+            config={"displayModeBar": False},
+            key="auth_chart"
+        )
 
-                    </linearGradient>
-                </defs>
-
-                <path
-                    d="M0 140 L40 120 L80 130
-                       L120 90 L160 105 L200 65
-                       L240 80 L280 45 L320 60
-                       L360 25 L400 40 L450 10
-                       L500 5 L500 160 L0 160 Z"
-                    fill="url(#chartFill)"/>
-
-                <path
-                    d="M0 140 L40 120 L80 130
-                       L120 90 L160 105 L200 65
-                       L240 80 L280 45 L320 60
-                       L360 25 L400 40 L450 10
-                       L500 5"
-                    fill="none"
-                    stroke="#34D399"
-                    stroke-width="4"
-                    stroke-linejoin="round"/>
-
-            </svg>
-        """))
 
         col1, col2 = st.columns(2)
 
@@ -115,7 +108,7 @@ def show_auth(supabase):
             # Login section
             with login_tab:
 
-                with st.form("login_form"):
+                with st.form("login_form", border=False):
 
                     email = st.text_input(
                         "Email Address",
@@ -158,7 +151,7 @@ def show_auth(supabase):
             # Registration section
             with register_tab:
 
-                with st.form("register_form"):
+with st.form("register_form", border=False):
 
                     new_email = st.text_input(
                         "Email Address",
