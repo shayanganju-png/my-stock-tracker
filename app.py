@@ -4,6 +4,8 @@ import learning_progress as lp
 import learning_academy as la
 import yfinance as yf
 import plotly.express as px
+import academy_ui as au
+import onboarding as ob
 import plotly.graph_objects as go
 import numpy as np
 from supabase import create_client
