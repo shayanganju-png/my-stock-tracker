@@ -7,7 +7,7 @@ import plotly.express as px
 import academy_ui as au
 import onboarding as ob
 import styles as ui
-
+import auth_ui as auth
 import plotly.graph_objects as go
 import numpy as np
 from supabase import create_client
@@ -34,58 +34,9 @@ if "user" not in st.session_state:
 
 # Registration and login page
 if st.session_state.user is None:
-
-    st.title("Welcome to QuanTora")
-    st.caption("Learn. Analyze. Simulate.")
-
-    login_tab, register_tab = st.tabs(
-        ["Log In", "Create Account"]
-    )
-
-    with login_tab:
-        email = st.text_input("Email", key="login_email")
-        password = st.text_input(
-            "Password",
-            type="password",
-            key="login_password"
-        )
-
-        if st.button("Log In"):
-            try:
-                response = supabase.auth.sign_in_with_password({
-                    "email": email,
-                    "password": password
-                })
-
-                st.session_state.user = response.user
-                st.rerun()
-
-            except Exception:
-                st.error("Unable to log in. Check your credentials.")
-
-    with register_tab:
-        new_email = st.text_input("Email", key="register_email")
-
-        new_password = st.text_input(
-            "Create Password",
-            type="password",
-            key="register_password"
-        )
-        if st.button("Create Account"):
-            try:
-                response = supabase.auth.sign_up({
-                    "email": new_email,
-                    "password": new_password
-                })
-
-                st.success(
-                    "Registration submitted! Check your email "
-                    "if confirmation is required."
-                )
-
-            except Exception as e:
-                st.error(str(e))
+    auth.show_auth(supabase)
     st.stop()
+   
 st.sidebar.title("📈 QuanTora")
 # Initialize the user's experience level
 
