@@ -9,8 +9,8 @@ def show_auth(supabase):
     # Left side - QuanTora branding
     with left:
 
-        st.markdown(dedent("""
-        <div style="padding: 35px 10px;">
+st.html(dedent("""      
+<div style="padding: 35px 10px;">
 
             <h1 style="font-size: 45px;">
                 Quan<span style="color:#34D399;">Tora</span>
@@ -40,10 +40,10 @@ def show_auth(supabase):
             </p>
 
         </div>
-        """), unsafe_allow_html=True)
+        """))
 
-        st.markdown(dedent("""
-        <svg viewBox="0 0 500 160"
+st.html(dedent("""        
+<svg viewBox="0 0 500 160"
              style="width:100%;">
 
             <defs>
@@ -78,7 +78,7 @@ def show_auth(supabase):
                 stroke-linejoin="round"/>
 
         </svg>
-        """), unsafe_allow_html=True)
+        """))
 
         col1, col2 = st.columns(2)
 
