@@ -1,6 +1,6 @@
 
 import streamlit as st
-
+from textwrap import dedent
 
 def show_auth(supabase):
 
@@ -9,7 +9,7 @@ def show_auth(supabase):
     # Left side - QuanTora branding
     with left:
 
-        st.markdown("""
+        st.markdown(dedent("""
         <div style="padding: 35px 10px;">
 
             <h1 style="font-size: 45px;">
@@ -40,9 +40,9 @@ def show_auth(supabase):
             </p>
 
         </div>
-        """, unsafe_allow_html=True)
+        """), unsafe_allow_html=True)
 
-        st.markdown("""
+        st.markdown(dedent("""
         <svg viewBox="0 0 500 160"
              style="width:100%;">
 
@@ -78,7 +78,7 @@ def show_auth(supabase):
                 stroke-linejoin="round"/>
 
         </svg>
-        """, unsafe_allow_html=True)
+        """), unsafe_allow_html=True)
 
         col1, col2 = st.columns(2)
 
