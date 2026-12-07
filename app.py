@@ -6,6 +6,8 @@ import yfinance as yf
 import plotly.express as px
 import academy_ui as au
 import onboarding as ob
+import styles as ui
+
 import plotly.graph_objects as go
 import numpy as np
 from supabase import create_client
@@ -17,6 +19,7 @@ st.set_page_config(
     page_icon="📈",
     layout="wide"
 )
+ui.apply_styles()
 # Connect QuanTora to Supabase
 if "supabase" not in st.session_state:
     st.session_state.supabase = create_client(
