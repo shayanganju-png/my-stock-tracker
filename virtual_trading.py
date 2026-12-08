@@ -540,3 +540,56 @@ def show_virtual_trading(supabase, user_id):
             "No transactions yet. "
             "Your trades will appear here."
         )
+
+    # Reset portfolio
+    st.divider()
+
+    with st.expander("Portfolio Settings"):
+
+        st.subheader("Reset Portfolio")
+
+        st.warning(
+            "Resetting your portfolio will permanently "
+            "remove your holdings and transaction history."
+        )
+
+        st.write(
+            f"Your virtual cash balance will return "
+            f"to ${STARTING_BALANCE:,.2f}."
+        )
+
+        confirm_reset = st.checkbox(
+            "I understand that this cannot be undone.",
+            key="confirm_portfolio_reset"
+        )
+
+        if st.button(
+            "Reset Portfolio",
+            disabled=not confirm_reset,
+            key="reset_portfolio_button"
+        ):
+
+            reset_portfolio = {
+                "user_id": user_id,
+                "cash_balance": STARTING_BALANCE,
+                "holdings": {},
+                "transaction_history": []
+            }
+
+            try:
+
+                save_portfolio(supabase, reset_portfolio)
+
+            except Exception:
+
+                st.error(
+                    "Unable to reset portfolio. Please try again."
+                )
+
+            else:
+
+                st.session_state.trade_message = (
+                    "Your portfolio has been successfully reset!"
+                )
+
+                st.rerun()
