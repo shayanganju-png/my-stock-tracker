@@ -1,5 +1,7 @@
 import streamlit as st
 import yfinance as yf
+import pandas as pd
+import plotly.express as px
 from datetime import datetime, timezone
 
 STARTING_BALANCE = 100000
@@ -403,4 +405,138 @@ def show_virtual_trading(supabase, user_id):
         st.info(
             "Your portfolio is empty. "
             "Purchase your first stock to get started!"
+        )
+
+
+    # Portfolio allocation chart
+    st.divider()
+
+    st.subheader("Portfolio Allocation")
+
+    allocation = [
+        {
+            "Asset": "Available Cash",
+            "Value": stats["cash"]
+        }
+    ]
+
+    for holding in stats["holdings_data"]:
+
+        allocation.append({
+            "Asset": holding["Stock"],
+            "Value": holding["Market Value"]
+        })
+
+    allocation_df = pd.DataFrame(allocation)
+
+    fig = px.pie(
+        allocation_df,
+        names="Asset",
+        values="Value",
+        hole=0.65,
+        color_discrete_sequence=[
+            "#10B981",
+            "#3B82F6",
+            "#8B5CF6",
+            "#F59E0B",
+            "#EC4899",
+            "#06B6D4"
+        ]
+    )
+
+    fig.update_traces(
+        textposition="inside",
+        textinfo="percent"
+    )
+
+    fig.update_layout(
+        height=380,
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        margin=dict(l=10, r=10, t=20, b=20),
+        legend_title_text="Assets"
+    )
+
+    st.plotly_chart(
+        fig,
+        use_container_width=True
+    )
+    # Detailed profit and loss
+    st.divider()
+
+    st.subheader("Investment Performance")
+
+    realized_profit = sum(
+        trade.get("profit", 0)
+        for trade in portfolio["transaction_history"]
+        if trade["type"] == "SELL"
+    )
+
+    unrealized_profit = (
+        stats["market_value"] - stats["total_invested"]
+    )
+
+    profit_col1, profit_col2 = st.columns(2)
+
+    profit_col1.metric(
+        "Realized Profit / Loss",
+        f"${realized_profit:,.2f}"
+    )
+
+    profit_col2.metric(
+        "Unrealized Profit / Loss",
+        f"${unrealized_profit:,.2f}"
+    )
+
+    st.caption(
+        "Realized profit comes from completed sales. "
+        "Unrealized profit represents gains or losses "
+        "on stocks you currently own."
+    )
+    # Transaction history
+    st.divider()
+
+    st.subheader("Transaction History")
+
+    history = portfolio["transaction_history"]
+
+    if history:
+
+        history_df = pd.DataFrame(history)
+
+        history_df["date"] = pd.to_datetime(
+            history_df["date"],
+            utc=True
+        ).dt.strftime("%Y-%m-%d %H:%M UTC")
+
+        history_df = history_df.iloc[::-1]
+
+        history_df = history_df.rename(columns={
+            "type": "Action",
+            "symbol": "Stock",
+            "quantity": "Shares",
+            "price": "Price",
+            "total": "Total Value",
+            "profit": "Realized Profit",
+            "date": "Date"
+        })
+
+        st.dataframe(
+            history_df,
+            use_container_width=True,
+            hide_index=True
+        )
+
+        st.download_button(
+            "Download Transaction History",
+            data=history_df.to_csv(index=False),
+            file_name="quantora_transactions.csv",
+            mime="text/csv"
+        )
+
+    else:
+
+        st.info(
+            "No transactions yet. "
+            "Your trades will appear here."
         )
