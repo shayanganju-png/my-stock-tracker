@@ -11,7 +11,11 @@ import auth_ui as auth
 import plotly.graph_objects as go
 import numpy as np
 from supabase import create_client
-
+from virtual_trading import (
+    show_virtual_trading,
+    load_portfolio,
+    calculate_portfolio
+)
 
 # Creates a visual sidebar to organize information within the app
 st.set_page_config(
@@ -598,30 +602,9 @@ elif page == "Dashboard":
     # PERSONAL PORTFOLIO OVERVIEW
     st.subheader("Your Portfolio")
 
-    cash = st.session_state.get("cash", 10000.0)
-    holdings = st.session_state.get("holdings", {})
+    portfolio = load_portfolio(supabase, user_id)
 
-    holdings_value = 0
-    portfolio_complete = True
-
-    # Calculate the current value of owned shares
-    for symbol, quantity in holdings.items():
-
-        data = yf.Ticker(symbol).history(period="5d")
-
-        if not data.empty:
-
-            price = float(data["Close"].iloc[-1])
-            holdings_value += price * quantity
-
-        else:
-            portfolio_complete = False
-
-    total_value = cash + holdings_value
-
-    profit = total_value - 10000
-
-    total_return = (profit / 10000) * 100
+    stats = calculate_portfolio(portfolio)
 
     watchlist_count = len(
         st.session_state.portfolio_list
@@ -631,33 +614,30 @@ elif page == "Dashboard":
 
     col1.metric(
         "Available Cash",
-        f"${cash:,.2f}"
+        f"${stats['cash']:,.2f}"
     )
 
-    if portfolio_complete:
+    col2.metric(
+        "Portfolio Value",
+        f"${stats['portfolio_value']:,.2f}"
+    )
 
-        col2.metric(
-            "Portfolio Value",
-            f"${total_value:,.2f}"
-        )
-
-        col3.metric(
-            "Total Return",
-            f"{total_return:+.2f}%"
-        )
-
-    else:
-
-        col2.metric("Portfolio Value", "Unavailable")
-        col3.metric("Total Return", "Unavailable")
+    col3.metric(
+        "Total Return",
+        f"{stats['total_return']:+.2f}%"
+    )
 
     col4.metric(
         "Watched Stocks",
         watchlist_count
     )
 
+    if stats["unavailable_prices"]:
+        st.warning(
+            "Some stock prices are unavailable. "
+            "Portfolio value is estimated."
+        )
     st.divider()
-
     # WATCHLIST OVERVIEW
     st.subheader("Your Watchlist")
 
@@ -814,168 +794,10 @@ elif page == "Stock Analysis":
 # VIRTUAL TRADING PAGE
 
 elif page == "Virtual Trading":
-    st.title("💰 Virtual Trading")
-    st.caption("Practice investing without risking real money.")
-
-    # Initialize the virtual trading account
-    if "cash" not in st.session_state:
-        st.session_state.cash = 10000.0
-
-    if "holdings" not in st.session_state:
-        st.session_state.holdings = {}
-
-    if "transactions" not in st.session_state:
-        st.session_state.transactions = []
-
-    st.subheader("Place a Trade")
-
-    symbol = st.text_input("Stock Ticker", "AAPL").strip().upper()
-
-    shares = st.number_input(
-        "Number of Shares",
-        min_value=1,
-        step=1
+    show_virtual_trading(
+        st.session_state.supabase,
+        st.session_state.user.id
     )
-
-    if symbol:
-        data = yf.Ticker(symbol).history(period="5d")
-
-        if not data.empty:
-            price = float(data["Close"].iloc[-1])
-            cost = price * shares
-
-            col1, col2 = st.columns(2)
-
-            col1.metric("Stock Price", f"${price:,.2f}")
-            col2.metric("Transaction Value", f"${cost:,.2f}")
-
-            buy_col, sell_col = st.columns(2)
-
-            # Buy virtual shares
-            if buy_col.button("Buy Shares"):
-                if cost <= st.session_state.cash:
-                    st.session_state.cash -= cost
-
-                    st.session_state.holdings[symbol] = (
-                        st.session_state.holdings.get(symbol, 0)
-                        + shares
-                    )
-
-                    st.session_state.transactions.append({
-                        "Action": "BUY",
-                        "Stock": symbol,
-                        "Shares": shares,
-                        "Price": price,
-                        "Total": cost
-                    })
-
-                    st.success(f"Purchased {shares} shares of {symbol}!")
-
-                else:
-                    st.error("Insufficient funds.")
-
-            # Sell virtual shares
-            if sell_col.button("Sell Shares"):
-                owned = st.session_state.holdings.get(symbol, 0)
-
-                if shares <= owned:
-                    st.session_state.cash += cost
-                    st.session_state.holdings[symbol] -= shares
-
-                    if st.session_state.holdings[symbol] == 0:
-                        del st.session_state.holdings[symbol]
-
-                    st.session_state.transactions.append({
-                        "Action": "SELL",
-                        "Stock": symbol,
-                        "Shares": shares,
-                        "Price": price,
-                        "Total": cost
-                    })
-
-                    st.success(f"Sold {shares} shares of {symbol}!")
-
-                else:
-                    st.error("You do not own enough shares.")
-
-        else:
-            st.error("Stock data unavailable.")
-
-    st.divider()
-    st.subheader("📊 Portfolio Summary")
-
-    holdings_value = 0
-    portfolio_complete = True
-    portfolio_data = []
-
-    # Calculate the value of each holding
-    for ticker, quantity in st.session_state.holdings.items():
-
-        stock_data = yf.Ticker(ticker).history(period="5d")
-
-        if not stock_data.empty:
-            current_price = float(stock_data["Close"].iloc[-1])
-            value = current_price * quantity
-            holdings_value += value
-
-            portfolio_data.append({
-                "Stock": ticker,
-                "Shares": quantity,
-                "Price": current_price,
-                "Value": value
-            })
-
-        else:
-            portfolio_complete = False
-            st.warning(f"Price unavailable for {ticker}")
-
-    col1, col2, col3 = st.columns(3)
-
-    col1.metric(
-        "Available Cash",
-        f"${st.session_state.cash:,.2f}"
-    )
-
-    if portfolio_complete:
-        total_value = st.session_state.cash + holdings_value
-        profit = total_value - 10000
-        return_pct = (profit / 10000) * 100
-
-        col2.metric(
-            "Portfolio Value",
-            f"${total_value:,.2f}",
-            f"{return_pct:+.2f}%"
-        )
-
-        col3.metric("Total Profit/Loss", f"${profit:,.2f}")
-
-    st.subheader("My Holdings")
-
-    if portfolio_data:
-        st.dataframe(portfolio_data, use_container_width=True)
-
-        fig = px.pie(
-            portfolio_data,
-            names="Stock",
-            values="Value",
-            title="Portfolio Allocation",
-            hole=0.5
-        )
-
-        st.plotly_chart(fig, use_container_width=True)
-
-    else:
-        st.info("You have no holdings yet.")
-
-    st.subheader("Transaction History")
-
-    if st.session_state.transactions:
-        st.dataframe(
-            st.session_state.transactions,
-            use_container_width=True
-        )
-    else:
-        st.info("No transactions yet.")
 
 
 # PREDICTIONS PAGE
