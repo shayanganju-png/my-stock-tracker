@@ -170,3 +170,70 @@ def sell_stock(supabase, portfolio, symbol, quantity, price):
     save_portfolio(supabase, portfolio)
 
     return True, f"Successfully sold {quantity} shares of {symbol}."
+
+# Calculate portfolio performance
+def calculate_portfolio(portfolio):
+
+    cash = float(portfolio["cash_balance"])
+
+    holdings = portfolio["holdings"]
+
+    total_market_value = 0
+    total_invested = 0
+
+    holdings_data = []
+    unavailable_prices = []
+
+    for symbol, holding in holdings.items():
+
+        quantity = holding["quantity"]
+        average_price = holding["average_price"]
+
+        current_price = get_stock_price(symbol)
+
+        if current_price is None:
+            unavailable_prices.append(symbol)
+            current_price = average_price
+
+        cost_basis = quantity * average_price
+
+        market_value = quantity * current_price
+
+        profit_loss = market_value - cost_basis
+
+        return_percentage = (
+            profit_loss / cost_basis * 100
+            if cost_basis > 0 else 0
+        )
+
+        total_market_value += market_value
+        total_invested += cost_basis
+
+        holdings_data.append({
+            "Stock": symbol,
+            "Shares": quantity,
+            "Average Price": round(average_price, 2),
+            "Current Price": round(current_price, 2),
+            "Market Value": round(market_value, 2),
+            "Profit/Loss": round(profit_loss, 2),
+            "Return (%)": round(return_percentage, 2)
+        })
+
+    portfolio_value = cash + total_market_value
+
+    total_profit = portfolio_value - STARTING_BALANCE
+
+    total_return = (
+        total_profit / STARTING_BALANCE
+    ) * 100
+
+    return {
+        "cash": round(cash, 2),
+        "market_value": round(total_market_value, 2),
+        "total_invested": round(total_invested, 2),
+        "portfolio_value": round(portfolio_value, 2),
+        "total_profit": round(total_profit, 2),
+        "total_return": round(total_return, 2),
+        "holdings_data": holdings_data,
+        "unavailable_prices": unavailable_prices
+    }
