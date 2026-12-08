@@ -237,3 +237,170 @@ def calculate_portfolio(portfolio):
         "holdings_data": holdings_data,
         "unavailable_prices": unavailable_prices
     }
+
+
+# Display the virtual trading page
+def show_virtual_trading(supabase, user_id):
+
+    st.title("📈 Virtual Trading")
+
+    st.caption(
+        "Build your portfolio, practise investing "
+        "and develop your skills without risking real money."
+    )
+
+    # Load saved portfolio
+    portfolio = load_portfolio(supabase, user_id)
+
+    stats = calculate_portfolio(portfolio)
+
+    if "trade_message" in st.session_state:
+        st.success(st.session_state.pop("trade_message"))
+
+    # Portfolio overview
+    col1, col2, col3, col4 = st.columns(4)
+
+    col1.metric(
+        "Portfolio Value",
+        f"${stats['portfolio_value']:,.2f}",
+        f"{stats['total_return']:+.2f}%"
+    )
+
+    col2.metric(
+        "Buying Power",
+        f"${stats['cash']:,.2f}"
+    )
+
+    col3.metric(
+        "Investment Value",
+        f"${stats['market_value']:,.2f}"
+    )
+
+    col4.metric(
+        "Total Profit / Loss",
+        f"${stats['total_profit']:,.2f}"
+    )
+
+    if stats["unavailable_prices"]:
+        st.warning(
+            "Some stock prices are unavailable. "
+            "Portfolio value is estimated."
+        )
+
+    st.divider()
+
+    # Trading interface
+    with st.container(border=True):
+
+        st.subheader("Place a Trade")
+
+        st.caption(
+            "USD-listed stocks only. Trades use the latest "
+            "available daily closing price, not live prices."
+        )
+
+        symbol = st.text_input(
+            "Stock Symbol",
+            value="AAPL",
+            key="trade_symbol"
+        ).upper().strip()
+
+        quantity = st.number_input(
+            "Number of Shares",
+            min_value=1,
+            value=1,
+            step=1,
+            key="trade_quantity"
+        )
+
+        price = get_stock_price(symbol) if symbol else None
+
+        if price is not None:
+
+            st.metric(
+                "Latest Available Price",
+                f"${price:,.2f}"
+            )
+
+            total = quantity * price
+
+            st.write(
+                f"Estimated Trade Value: **${total:,.2f}**"
+            )
+
+            owned = portfolio["holdings"].get(
+                symbol, {}
+            ).get("quantity", 0)
+
+            st.caption(f"Shares currently owned: {owned}")
+
+            buy_col, sell_col = st.columns(2)
+
+            if buy_col.button(
+                "🟢 Buy Shares",
+                type="primary",
+                use_container_width=True,
+                disabled=total > stats["cash"]
+            ):
+
+                success, message = buy_stock(
+                    supabase,
+                    portfolio,
+                    symbol,
+                    quantity,
+                    price
+                )
+
+                if success:
+                    st.session_state.trade_message = message
+                    st.rerun()
+
+                else:
+                    st.error(message)
+
+            if sell_col.button(
+                "🔴 Sell Shares",
+                use_container_width=True,
+                disabled=quantity > owned
+            ):
+
+                success, message = sell_stock(
+                    supabase,
+                    portfolio,
+                    symbol,
+                    quantity,
+                    price
+                )
+
+                if success:
+                    st.session_state.trade_message = message
+                    st.rerun()
+
+                else:
+                    st.error(message)
+
+        else:
+
+            st.warning(
+                "Enter a valid stock symbol with available prices."
+            )
+
+    st.divider()
+
+    # Display current investments
+    st.subheader("Your Investments")
+
+    if stats["holdings_data"]:
+
+        st.dataframe(
+            stats["holdings_data"],
+            use_container_width=True,
+            hide_index=True
+        )
+
+    else:
+
+        st.info(
+            "Your portfolio is empty. "
+            "Purchase your first stock to get started!"
+        )
