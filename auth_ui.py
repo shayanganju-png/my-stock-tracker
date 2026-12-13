@@ -142,36 +142,36 @@ def show_auth(supabase):
 
                         st.rerun()
 
-                        except Exception as e:
+                    except Exception as e:
 
-                            error_message = str(e).lower()
-    
-                            if "email not confirmed" in error_message:
-    
-                                st.warning(
-                                    "Please verify your email address "
-                                    "before logging in."
-                                )
-    
-                            elif "invalid login credentials" in error_message:
-    
-                                st.error(
-                                    "Incorrect email or password."
-                                )
-    
-                            elif "rate limit" in error_message:
-    
-                                st.warning(
-                                    "Too many attempts. "
-                                    "Please try again later."
-                                )
-    
-                            else:
-    
-                                st.error(
-                                    "Unable to log in. "
-                                    "Please try again."
-                                )
+                        error_message = str(e).lower()
+
+                        if "email not confirmed" in error_message:
+
+                            st.warning(
+                                "Please verify your email address "
+                                "before logging in."
+                            )
+
+                        elif "invalid login credentials" in error_message:
+
+                            st.error(
+                                "Incorrect email or password."
+                            )
+
+                        elif "rate limit" in error_message:
+
+                            st.warning(
+                                "Too many attempts. "
+                                "Please try again later."
+                            )
+
+                        else:
+
+                            st.error(
+                                "Unable to log in. "
+                                "Please try again."
+                            )
             # Registration section
             with register_tab:
 
