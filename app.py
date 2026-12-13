@@ -11,6 +11,7 @@ import auth_ui as auth
 import plotly.graph_objects as go
 import numpy as np
 from supabase import create_client
+from supabase.lib.client_options import ClientOptions
 from virtual_trading import (
     show_virtual_trading,
     load_portfolio,
