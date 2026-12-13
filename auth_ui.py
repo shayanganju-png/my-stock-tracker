@@ -172,6 +172,42 @@ def show_auth(supabase):
                                 "Unable to log in. "
                                 "Please try again."
                             )
+                                            with st.expander("Forgot your password?"):
+
+                    reset_email = st.text_input(
+                        "Enter your email address",
+                        key="reset_email"
+                    )
+
+                    if st.button("Send Password Reset Email"):
+
+                        if not reset_email.strip():
+
+                            st.warning("Please enter your email.")
+
+                        else:
+
+                           try:
+
+                                supabase.auth.reset_password_for_email(
+                                    reset_email.strip(),
+                                    {
+                                        "redirect_to":
+                                        "https://shayan-my-stock-tracker.streamlit.app/"
+                                    }
+                                )
+
+                                st.success(
+                                    "If an account exists, a password "
+                                    "reset email will be sent."
+                                )
+
+                           except Exception:
+ 
+                                st.error(
+                                    "Unable to send reset email. "
+                                    "Please try again later."
+                                )
             # Registration section
             with register_tab:
 
