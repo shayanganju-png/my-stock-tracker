@@ -142,12 +142,36 @@ def show_auth(supabase):
 
                         st.rerun()
 
-                    except Exception:
+                        except Exception as e:
 
-                        st.error(
-                            "Unable to log in. Check your credentials."
-                        )
-
+                            error_message = str(e).lower()
+    
+                            if "email not confirmed" in error_message:
+    
+                                st.warning(
+                                    "Please verify your email address "
+                                    "before logging in."
+                                )
+    
+                            elif "invalid login credentials" in error_message:
+    
+                                st.error(
+                                    "Incorrect email or password."
+                                )
+    
+                            elif "rate limit" in error_message:
+    
+                                st.warning(
+                                    "Too many attempts. "
+                                    "Please try again later."
+                                )
+    
+                            else:
+    
+                                st.error(
+                                    "Unable to log in. "
+                                    "Please try again."
+                                )
             # Registration section
             with register_tab:
 
@@ -197,13 +221,26 @@ def show_auth(supabase):
 
                             response = supabase.auth.sign_up({
                                 "email": new_email.strip(),
-                                "password": new_password
+                                "password": new_password,
+                                "options": {
+                                    "email_redirect_to":
+                                    "https://shayan-my-stock-tracker.streamlit.app/"
+                                }
                             })
 
                             st.success(
-                                "Registration submitted! "
-                                "Check your email if confirmation "
-                                "is required."
+                                "Account registration submitted!"
+                            )
+
+                            st.info(
+                                "Check your inbox and click the "
+                                "verification link to activate "
+                                "your QuanTora account."
+                            )
+
+                            st.caption(
+                                "Can't find the email? "
+                                "Check your spam or junk folder."
                             )
 
                         except Exception:
