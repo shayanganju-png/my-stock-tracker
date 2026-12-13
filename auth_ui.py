@@ -172,7 +172,7 @@ def show_auth(supabase):
                                 "Unable to log in. "
                                 "Please try again."
                             )
-                                            with st.expander("Forgot your password?"):
+                with st.expander("Forgot your password?"):
 
                     reset_email = st.text_input(
                         "Enter your email address",
