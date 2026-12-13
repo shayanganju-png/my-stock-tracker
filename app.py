@@ -33,9 +33,44 @@ if "supabase" not in st.session_state:
     )
 
 supabase = st.session_state.supabase
+
 # Initialize user login status
 if "user" not in st.session_state:
     st.session_state.user = None
+
+# Automatic email verification and sign-in
+token_hash = st.query_params.get("token_hash")
+verification_type = st.query_params.get("type")
+
+if token_hash and verification_type == "email":
+
+    st.query_params.clear()
+
+    if st.session_state.user is None:
+
+        try:
+
+            response = supabase.auth.verify_otp({
+                "token_hash": token_hash,
+                "type": "email"
+            })
+
+            if response.user and response.session:
+
+                st.session_state.user = response.user
+
+                st.rerun()
+
+            else:
+
+                st.error("Unable to establish a login session.")
+
+        except Exception:
+
+            st.error(
+                "This verification link is invalid "
+                "or has expired."
+            )
 
 # Registration and login page
 if st.session_state.user is None:
