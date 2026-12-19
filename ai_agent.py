@@ -200,7 +200,7 @@ def generate_response(user_message):
     except Exception as error:
 
         # Log the error type for debugging
-        print(type(error).__name__)
+        print("QORA ERROR:", type(error).__name__, flush=True)
 
         return (
             "I'm temporarily unable to respond. "
