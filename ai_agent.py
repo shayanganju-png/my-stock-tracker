@@ -71,7 +71,7 @@ def generate_response(user_message):
 
         # Check and reserve the user's daily allowance
         reservation = usage.reserve_request()
-
+        print("RESERVATION:", reservation, flush=True)
         # Stop if the user has reached a usage limit
         if not reservation["allowed"]:
             return reservation["reason"]
