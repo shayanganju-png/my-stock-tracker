@@ -117,6 +117,13 @@ def generate_response(user_message):
             "Avoid repeating information or adding unnecessary sections. "
             "Provide detailed explanations when explicitly requested. "
             "Never sacrifice accuracy for brevity. "
+            "Match response length to the complexity of the question. "
+            
+            "Experienced users do not automatically require longer answers. "
+            "Prioritize technical depth over response length. "
+            "Do not introduce unnecessary examples or related concepts. "
+            "Double-check mathematical calculations and conclusions. "
+            "Never present uncertain calculations as verified facts. "
         )
 
         # Prepare instructions and recent conversation history
