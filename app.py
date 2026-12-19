@@ -7,6 +7,7 @@ import plotly.express as px
 import academy_ui as au
 import onboarding as ob
 import styles as ui
+import ai_agent as ai
 import auth_ui as auth
 import plotly.graph_objects as go
 import numpy as np
@@ -121,7 +122,9 @@ else:
         "Portfolio Analytics",
         "Market News"
     ]
-
+    
+# Add Qora AI to navigation for all users
+pages.append("Qora AI")
 page = st.sidebar.radio("Navigation", pages)
 
 st.sidebar.divider()
@@ -1114,8 +1117,13 @@ elif page == "Stock Market Glossary":
 
     if not results:
         st.warning("No matching terms found.")
+
 elif page == "Knowledge Quiz":
     au.show_academy(supabase, progress, quiz_only=True)
+
+# QORA AI ASSISTANT PAGE
+elif page == "Qora AI":
+    ai.show_ai_chat()
 
 lp.show_progress_sidebar(progress)
 
