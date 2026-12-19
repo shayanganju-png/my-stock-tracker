@@ -65,9 +65,24 @@ def show_ai_intro(user_name, experience_level):
 def generate_response(user_message):
 
     try:
+        # Check the maximum question length
+        if len(user_message) > usage.MAX_QUESTION_LENGTH:
+            return "Please keep your question under 1,000 characters."
+
+        # Check and reserve the user's daily allowance
+        reservation = usage.reserve_request()
+
+        # Stop if the user has reached a usage limit
+        if not reservation["allowed"]:
+            return reservation["reason"]
+
+        # Retrieve the unique request ID
+        request_id = reservation["request_id"]
+
         # Establish a connection to Groq
         client = Groq(
-            api_key=st.secrets["GROQ_API_KEY"]
+            api_key=st.secrets["GROQ_API_KEY"],
+            max_retries=0
         )
 
         # Retrieve the user's investing experience
@@ -127,13 +142,25 @@ def generate_response(user_message):
             "Never present uncertain calculations as verified facts. "
         )
 
-        # Prepare instructions and recent conversation history
+        # Retrieve the four most recent messages
+        recent_messages = st.session_state.qora_messages[-4:]
+
+        # Limit the size of each conversation message
+        recent_messages = [
+            {
+                "role": message["role"],
+                "content": message["content"][:1000]
+            }
+            for message in recent_messages
+        ]
+
+        # Combine instructions with recent conversation history
         messages = [
             {
                 "role": "system",
                 "content": system_prompt
             }
-        ] + st.session_state.qora_messages[-6:]
+        ] + recent_messages
 
         # Send the request to the AI model
         response = client.chat.completions.create(
@@ -141,18 +168,30 @@ def generate_response(user_message):
             messages=messages,
             temperature=0.5,
             reasoning_effort="low",
-            max_completion_tokens=1000
+            max_completion_tokens=800
         )
 
        
-        # Retrieve token usage from Groq
-        usage = response.usage
+        # Retrieve actual token usage from Groq
+        token_usage = response.usage
 
-        # Log token consumption for monitoring
-        if usage is not None:
-            print(f"Input tokens: {usage.prompt_tokens}")
-            print(f"Output tokens: {usage.completion_tokens}")
-            print(f"Total tokens: {usage.total_tokens}")
+        # Record actual token consumption
+        if token_usage is not None:
+
+            try:
+                usage.finalize_request(
+                    request_id,
+                    token_usage.total_tokens
+                )
+
+            except Exception as error:
+                print("Token reconciliation failed:",
+                      type(error).__name__)
+
+            # Log token consumption for monitoring
+            print(f"Input tokens: {token_usage.prompt_tokens}")
+            print(f"Output tokens: {token_usage.completion_tokens}")
+            print(f"Total tokens: {token_usage.total_tokens}")
 
         # Return the generated answer
         return response.choices[0].message.content
@@ -190,8 +229,10 @@ def show_ai_chat():
             st.write(message["content"])
 
     # Allow the user to enter a message
-    user_message = st.chat_input("Ask Qora anything...")
-
+    user_message = st.chat_input(
+        "Ask Qora anything...",
+        max_chars=usage.MAX_QUESTION_LENGTH
+    )
     if user_message:
 
         # Save the user's message
