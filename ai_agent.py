@@ -201,7 +201,8 @@ def generate_response(user_message):
 
         # Log the error type for debugging
         print("QORA ERROR:", type(error).__name__, flush=True)
-
+        if isinstance(error, KeyError):
+            print("Missing key:", error.args[0], flush=True)
         return (
             "I'm temporarily unable to respond. "
             "Please try again later."
