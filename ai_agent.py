@@ -4,6 +4,7 @@
 # and personalized user interactions.
 
 import streamlit as st
+from groq import Groq
 
 # Define the AI assistant's identity
 AGENT_NAME = "Qora"
@@ -16,6 +17,7 @@ AGENT_DESCRIPTION = (
 
 # Generate a personalized welcome message
 def get_welcome_message(user_name, experience_level):
+    experience_level = experience_level.lower()
 
     if experience_level == "beginner":
         message = (
@@ -56,22 +58,56 @@ def show_ai_intro(user_name, experience_level):
             )
         )
 
-# Generate a temporary response based on the user's message
+
+# Generate responses using the AI model
 def generate_response(user_message):
 
-    message = user_message.lower()
+    try:
+        # Establish a connection to Groq
+        client = Groq(
+            api_key=st.secrets["GROQ_API_KEY"]
+        )
 
-    if "stock" in message:
-        return "I can help you explore stocks and understand market trends."
+        # Define Qora's personality and instructions
+        system_prompt = (
+            "You are Qora, the personal AI assistant for QuanTora. "
+            "Help users understand investing, financial mathematics "
+            "and stock market concepts. "
+            "Explain concepts clearly and concisely. "
+            "Help users navigate QuanTora's features. "
+            "Never guarantee investment profits. "
+            "Never invent live financial data. "
+            "Do not provide personalized buy or sell advice."
+        )
 
-    elif "portfolio" in message:
-        return "Let's explore your virtual portfolio and its performance."
+        # Prepare instructions and recent conversation history
+        messages = [
+            {
+                "role": "system",
+                "content": system_prompt
+            }
+        ] + st.session_state.qora_messages[-6:]
 
-    elif "learn" in message:
-        return "Visit the Learning Academy to develop your financial knowledge."
+        # Send the request to the AI model
+        response = client.chat.completions.create(
+            model="openai/gpt-oss-120b",
+            messages=messages,
+            temperature=0.5,
+            max_completion_tokens=1000
+        )
 
-    else:
-        return "I'm here to help you navigate QuanTora!"
+        # Return the generated answer
+        return response.choices[0].message.content
+
+    except Exception as error:
+
+        # Log the error type for debugging
+        print(type(error).__name__)
+
+        return (
+            "I'm temporarily unable to respond. "
+            "Please try again later."
+        )
 
 
 # Display Qora's conversational interface
