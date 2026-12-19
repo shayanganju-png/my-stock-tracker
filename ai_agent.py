@@ -4,6 +4,7 @@
 # and personalized user interactions.
 
 import streamlit as st
+import ai_usage as usage
 from groq import Groq
 
 # Define the AI assistant's identity
