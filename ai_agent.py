@@ -108,7 +108,15 @@ def generate_response(user_message):
             "Never guarantee investment profits. "
             "Never invent live financial data. "
             "Do not provide personalized buy or sell advice. "
-            "Keep responses clear, friendly and concise."
+
+            "Keep responses clear, friendly and concise. "
+            "For greetings, respond in one or two sentences. "
+            "For simple questions, aim for 50 to 150 words. "
+            "For complex questions, provide more detail when necessary. "
+            "Only include formulas, tables and examples when useful. "
+            "Avoid repeating information or adding unnecessary sections. "
+            "Provide detailed explanations when explicitly requested. "
+            "Never sacrifice accuracy for brevity. "
         )
 
         # Prepare instructions and recent conversation history
@@ -124,11 +132,23 @@ def generate_response(user_message):
             model="openai/gpt-oss-120b",
             messages=messages,
             temperature=0.5,
+            reasoning_effort="low",
             max_completion_tokens=1000
         )
 
+       
+        # Retrieve token usage from Groq
+        usage = response.usage
+
+        # Log token consumption for monitoring
+        if usage is not None:
+            print(f"Input tokens: {usage.prompt_tokens}")
+            print(f"Output tokens: {usage.completion_tokens}")
+            print(f"Total tokens: {usage.total_tokens}")
+
         # Return the generated answer
         return response.choices[0].message.content
+
 
     except Exception as error:
 
