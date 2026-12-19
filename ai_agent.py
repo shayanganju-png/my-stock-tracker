@@ -17,6 +17,7 @@ AGENT_DESCRIPTION = (
 
 # Generate a personalized welcome message
 def get_welcome_message(user_name, experience_level):
+
     experience_level = experience_level.lower()
 
     if experience_level == "beginner":
@@ -31,7 +32,7 @@ def get_welcome_message(user_name, experience_level):
             "knowledge and analytical skills."
         )
 
-    elif experience_level == "advanced":
+    elif experience_level in ["advanced", "experienced"]:
         message = (
             "I'll help you explore advanced market "
             "analytics and quantitative strategies."
@@ -68,16 +69,46 @@ def generate_response(user_message):
             api_key=st.secrets["GROQ_API_KEY"]
         )
 
+        # Retrieve the user's investing experience
+        experience = st.session_state.get(
+            "experience_level", "Beginner"
+        )
+
         # Define Qora's personality and instructions
         system_prompt = (
             "You are Qora, the personal AI assistant for QuanTora. "
-            "Help users understand investing, financial mathematics "
+
+            f"The user's investing experience is {experience}. "
+
+            "Adapt your explanations to their experience level. "
+            "For beginners, use simple language and examples. "
+            "For experienced users, provide technical explanations "
+            "and relevant mathematical concepts. "
+
+            "QuanTora includes a Dashboard, My Watchlist, "
+            "Stock Analysis, Virtual Trading and Market News. "
+
+            "Beginners also have access to Learn to Invest, "
+            "Stock Market Glossary and Knowledge Quiz. "
+
+            "Experienced users have access to Predictions "
+            "and Portfolio Analytics. "
+
+            "Virtual Trading allows users to practise investing "
+            "with simulated money without risking real money. "
+
+            "Help users navigate these features. "
+            "Only suggest features available to their experience level. "
+            "Help users understand financial mathematics "
             "and stock market concepts. "
-            "Explain concepts clearly and concisely. "
-            "Help users navigate QuanTora's features. "
+
+            "You do not currently have access to live stock prices "
+            "or the user's actual portfolio information. "
+
             "Never guarantee investment profits. "
             "Never invent live financial data. "
-            "Do not provide personalized buy or sell advice."
+            "Do not provide personalized buy or sell advice. "
+            "Keep responses clear, friendly and concise."
         )
 
         # Prepare instructions and recent conversation history
