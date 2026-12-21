@@ -268,8 +268,20 @@ def show_ai_chat():
 
     st.divider()
     
-    # Initialize conversation history
-    if "qora_messages" not in st.session_state:
+    # Identify the currently logged-in user
+    current_user_id = str(st.session_state.user.id)
+
+    # Retrieve the owner of the current conversation
+    chat_owner = st.session_state.get("qora_chat_owner")
+
+    # Initialize a new conversation when accounts change
+    if (
+        chat_owner != current_user_id
+        or "qora_messages" not in st.session_state
+    ):
+
+        st.session_state.qora_chat_owner = current_user_id
+
         st.session_state.qora_messages = [
             {
                 "role": "assistant",
