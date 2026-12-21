@@ -215,6 +215,59 @@ def show_ai_chat():
     st.subheader("✦ Chat with Qora")
     st.caption("Your personal financial learning companion")
 
+ # Create a space for the daily allowance display
+    allowance_display = st.empty()
+
+    # Retrieve and display daily AI usage
+    def display_allowance():
+
+        with allowance_display.container():
+
+            try:
+                daily_usage = usage.get_daily_usage()
+
+                messages_used = daily_usage["messages_used"]
+                tokens_used = daily_usage["tokens_used"]
+
+                messages_remaining = max(
+                    0,
+                    usage.DAILY_MESSAGE_LIMIT - messages_used
+                )
+
+                st.markdown("**Daily AI allowance**")
+
+                st.write(
+                    f"{messages_remaining} of "
+                    f"{usage.DAILY_MESSAGE_LIMIT} "
+                    "messages remaining"
+                )
+
+                st.progress(
+                    messages_remaining / usage.DAILY_MESSAGE_LIMIT
+                )
+
+                st.caption(
+                    f"Tokens used: {tokens_used:,} / "
+                    f"{usage.DAILY_TOKEN_LIMIT:,}"
+                )
+
+                st.caption(
+                    "Allowance resets daily at midnight UTC."
+                )
+
+                if messages_remaining == 0:
+                    st.warning("Daily message limit reached.")
+
+            except Exception as error:
+                st.caption("Daily allowance temporarily unavailable.")
+                print("ALLOWANCE ERROR:", type(error).__name__,
+                      flush=True)
+
+    # Display the initial allowance
+    display_allowance()
+
+    st.divider()
+    
     # Initialize conversation history
     if "qora_messages" not in st.session_state:
         st.session_state.qora_messages = [
@@ -258,4 +311,7 @@ def show_ai_chat():
         # Display Qora's response
         with st.chat_message("assistant"):
             st.write(response)
+
+        # Refresh the daily allowance
+        display_allowance()
 
