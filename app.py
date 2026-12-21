@@ -125,8 +125,11 @@ else:
     
 # Add Qora AI to navigation for all users
 pages.append("Qora AI")
-page = st.sidebar.radio("Navigation", pages)
-
+page = st.sidebar.radio(
+    "Navigation",
+    pages,
+    key="navigation_page"
+)
 st.sidebar.divider()
 st.sidebar.caption("Quantora | Version 1.0")
 # Allow the user to securely log out
