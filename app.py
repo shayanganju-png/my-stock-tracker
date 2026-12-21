@@ -129,6 +129,22 @@ page = st.sidebar.radio("Navigation", pages)
 
 st.sidebar.divider()
 st.sidebar.caption("Quantora | Version 1.0")
+# Allow the user to securely log out
+if st.sidebar.button("Log Out", use_container_width=True):
+
+    try:
+        # End the Supabase authentication session
+        supabase.auth.sign_out()
+
+    except Exception:
+        st.sidebar.error("Unable to log out. Please try again.")
+        st.stop()
+
+    # Clear all session data to protect user privacy
+    st.session_state.clear()
+
+    # Restart the application
+    st.rerun()
 user_id = str(st.session_state.user.id)
 
 progress = lp.load_progress(supabase, user_id)
