@@ -5,6 +5,7 @@
 
 import streamlit as st
 import ai_usage as usage
+import httpx
 from groq import (
     Groq,
     APITimeoutError,
@@ -69,18 +70,25 @@ def show_ai_intro(user_name, experience_level):
 def generate_response(user_message):
 
     try:
-        # Temporary error handling tests
-        if user_message == "TEST_TIMEOUT":
-            raise APITimeoutError(request=None)
+         # Temporary error handling tests
+        test_message = user_message.strip().upper()
+        test_request = httpx.Request("POST", "https://example.com")
 
-        elif user_message == "TEST_CONNECTION":
-            raise APIConnectionError(request=None)
+        if test_message == "TEST_TIMEOUT":
+            raise APITimeoutError(request=test_request)
 
-        elif user_message == "TEST_ERROR":
-            raise ValueError("Testing Qora error handling")
-        # Check the maximum question length
-        if len(user_message) > usage.MAX_QUESTION_LENGTH:
-            return "Please keep your question under 1,000 characters."
+        elif test_message == "TEST_CONNECTION":
+            raise APIConnectionError(request=test_request)
+
+        elif test_message == "TEST_RATE_LIMIT":
+            raise RateLimitError(
+                "Testing rate limit",
+                response=httpx.Response(429, request=test_request),
+                body=None
+            )
+
+        elif test_message == "TEST_ERROR":
+            raise ValueError("Testing general error")
 
         # Check and reserve the user's daily allowance
         reservation = usage.reserve_request()
@@ -237,6 +245,16 @@ def show_ai_chat():
     st.caption("Your personal financial learning companion")
 
     st.caption("TEST VERSION 2.0")
+    # Temporary error testing button
+    if st.button("Run Error Tests"):
+        for test in [
+            "TEST_TIMEOUT",
+            "TEST_CONNECTION",
+            "TEST_RATE_LIMIT",
+            "TEST_ERROR"
+        ]:
+            st.write(test)
+            st.write(generate_response(test))
 
  # Create a space for the daily allowance display
     allowance_display = st.empty()
