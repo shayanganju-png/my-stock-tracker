@@ -66,6 +66,18 @@ def get_stock_quote(symbol):
             print(f"No stock data available for {symbol}")
             return None
 
+        # Retrieve the stock's trading currency
+        metadata = stock.history_metadata
+        currency = metadata.get("currency")
+
+        # Only allow stocks priced in US dollars
+        if currency != "USD":
+            print(
+                f"Unsupported or unknown currency for {symbol}: {currency}",
+                flush=True
+            )
+            return None
+
         # Remove missing and invalid closing prices
         valid_prices = history["Close"].dropna()
         valid_prices = valid_prices[
@@ -95,7 +107,8 @@ def get_stock_quote(symbol):
         return {
             "price": round(price, 2),
             "date": price_date.isoformat(),
-            "age": price_age
+            "age": price_age,
+            "currency": currency
         }
     except Exception as error:
         print(
@@ -367,7 +380,7 @@ def show_virtual_trading(supabase, user_id):
 
             st.metric(
                 "Latest Available Price",
-                f"${price:,.2f}"
+                f"${price:,.2f} {quote['currency']}"
             )
             st.caption(
                 f"Price date: {quote['date']} "
