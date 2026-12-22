@@ -851,10 +851,27 @@ elif page == "Stock Analysis":
             # Display company financial statistics
             col1, col2, col3 = st.columns(3)
 
-            col1.metric(
-                "Market Cap",
-                f"${info['marketCap']:,}" if info.get("marketCap") else "N/A"
-            )
+            
+            # Format market capitalization into readable units
+            market_cap = info.get("marketCap")
+
+            if not market_cap:
+                market_cap_display = "N/A"
+
+            elif market_cap >= 1_000_000_000_000:
+                market_cap_display = f"{market_cap / 1_000_000_000_000:.2f}T {currency}"
+
+            elif market_cap >= 1_000_000_000:
+                market_cap_display = f"{market_cap / 1_000_000_000:.2f}B {currency}"
+
+            elif market_cap >= 1_000_000:
+                market_cap_display = f"{market_cap / 1_000_000:.2f}M {currency}"
+
+            else:
+                market_cap_display = f"{market_cap:,.2f} {currency}"
+
+            col1.metric("Market Cap", market_cap_display)
+
 
             col2.metric(
                 "P/E Ratio",
