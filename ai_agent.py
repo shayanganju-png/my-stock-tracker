@@ -69,6 +69,9 @@ def show_ai_intro(user_name, experience_level):
 def generate_response(user_message):
 
     try:
+        # Temporary error handling test
+        if user_message == "TEST_ERROR":
+            raise ValueError("Testing Qora error handling")
         # Check the maximum question length
         if len(user_message) > usage.MAX_QUESTION_LENGTH:
             return "Please keep your question under 1,000 characters."
