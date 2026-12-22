@@ -78,11 +78,12 @@ def generate_response(user_message):
 
         # Retrieve the unique request ID
         request_id = reservation["request_id"]
-
+        
         # Establish a connection to Groq
         client = Groq(
             api_key=st.secrets["GROQ_API_KEY"],
-            max_retries=0
+            max_retries=0,
+            timeout=30.0
         )
 
         # Retrieve the user's investing experience
