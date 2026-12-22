@@ -184,12 +184,37 @@ def generate_response(user_message):
         return response.choices[0].message.content
 
 
-    except Exception as error:
+       # Handle AI request timeouts
+    except APITimeoutError:
+        print("QORA ERROR: Timeout", flush=True)
 
-        # Log the error type for debugging
+        return (
+            "I'm taking longer than expected to respond. "
+            "Please try again shortly."
+        )
+
+    # Handle Groq rate limits
+    except RateLimitError:
+        print("QORA ERROR: Rate limit", flush=True)
+
+        return (
+            "I'm experiencing high demand right now. "
+            "Please try again shortly."
+        )
+
+    # Handle network connection failures
+    except APIConnectionError:
+        print("QORA ERROR: Connection failure", flush=True)
+
+        return (
+            "I'm experiencing connection issues. "
+            "Please try again later."
+        )
+
+    # Handle all other unexpected errors
+    except Exception as error:
         print("QORA ERROR:", type(error).__name__, flush=True)
-        if isinstance(error, KeyError):
-            print("Missing key:", error.args[0], flush=True)
+
         return (
             "I'm temporarily unable to respond. "
             "Please try again later."
