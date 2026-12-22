@@ -5,7 +5,7 @@ import plotly.express as px
 from datetime import datetime, timezone
 
 STARTING_BALANCE = 100000
-
+MAX_PRICE_AGE_DAYS = 7
 
 # Load the user's saved portfolio
 def load_portfolio(supabase, user_id):
@@ -50,7 +50,7 @@ def save_portfolio(supabase, portfolio):
 
 # Retrieve the latest available stock price
 @st.cache_data(ttl=60)
-def get_stock_price(symbol):
+def get_stock_quote(symbol):
 
     try:
         stock = yf.Ticker(symbol.upper().strip())
@@ -76,18 +76,42 @@ def get_stock_price(symbol):
         # Check whether any valid prices remain
         if valid_prices.empty:
             return None
+            
+        # Retrieve the date of the latest valid price
+        price_date = valid_prices.index[-1].date()
+
+        # Calculate how old the price is
+        today = datetime.now(timezone.utc).date()
+        price_age = (today - price_date).days
+
+        # Reject excessively outdated or future prices
+        if price_age > MAX_PRICE_AGE_DAYS or price_age < 0:
+            print(f"Invalid price date for {symbol}: {price_date}")
+            return None    
 
         # Retrieve the latest valid closing price
         price = float(valid_prices.iloc[-1])
 
-        return round(price, 2)
-
+        return {
+            "price": round(price, 2),
+            "date": price_date.isoformat(),
+            "age": price_age
+        }
     except Exception as error:
         print(
             f"Stock price error for {symbol}: {error}",
             flush=True
         )
         return None
+# Retrieve only the stock price for portfolio calculations
+def get_stock_price(symbol):
+
+    quote = get_stock_quote(symbol)
+
+    if quote is None:
+        return None
+
+    return quote["price"]
 # Buy shares
 def buy_stock(supabase, portfolio, symbol, quantity, price):
 
@@ -335,15 +359,20 @@ def show_virtual_trading(supabase, user_id):
             key="trade_quantity"
         )
 
-        price = get_stock_price(symbol) if symbol else None
+        quote = get_stock_quote(symbol) if symbol else None
 
-        if price is not None:
+        if quote is not None:
+
+            price = quote["price"]
 
             st.metric(
                 "Latest Available Price",
                 f"${price:,.2f}"
             )
-
+            st.caption(
+                f"Price date: {quote['date']} "
+                f"({quote['age']} calendar days ago)"
+            )
             total = quantity * price
 
             st.write(
