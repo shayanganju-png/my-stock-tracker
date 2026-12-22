@@ -827,16 +827,35 @@ elif page == "Stock Analysis":
 
             col4, col5, col6 = st.columns(3)
 
+            # Calculate the highest and lowest valid prices
+            # from one year of historical trading data
+            high_prices = data["High"].dropna()
+            low_prices = data["Low"].dropna()
+
+            high_prices = high_prices[
+                (high_prices > 0) &
+                (high_prices < float("inf"))
+            ]
+
+            low_prices = low_prices[
+                (low_prices > 0) &
+                (low_prices < float("inf"))
+            ]
+
+            high_52 = high_prices.max()
+            low_52 = low_prices.min()
+
             col4.metric(
                 "52-Week High",
-                info.get("fiftyTwoWeekHigh", "N/A")
+                f"{high_52:,.2f} {currency}"
+                if not high_prices.empty else "N/A"
             )
 
             col5.metric(
                 "52-Week Low",
-                info.get("fiftyTwoWeekLow", "N/A")
+                f"{low_52:,.2f} {currency}"
+                if not low_prices.empty else "N/A"
             )
-
             col6.metric(
                 "Sector",
                 info.get("sector", "N/A")
