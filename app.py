@@ -753,19 +753,59 @@ elif page == "Stock Analysis":
 
     if symbol:
         stock = yf.Ticker(symbol)
-        data = stock.history(period="1y")
+
+        # Retrieve one year of historical stock prices
+        data = stock.history(
+            period="1y",
+            auto_adjust=False
+        )
+
+        # Remove rows containing invalid closing prices
+        if not data.empty and "Close" in data.columns:
+
+            data = data.dropna(subset=["Close"])
+
+            data = data[
+                (data["Close"] > 0) &
+                (data["Close"] < float("inf"))
+            ]
+        else:
+            data = data.iloc[0:0]
 
         if data.empty:
-            st.error("No stock data found.")
+            st.error("No valid stock data found.")
 
         else:
-            info = stock.info
+            # Retrieve company information safely
+            try:
+                info = stock.info or {}
 
-            st.header(info.get("longName", symbol))
+            except Exception as error:
+                print(
+                    f"Company information error for {symbol}: {error}",
+                    flush=True
+                )
+                info = {}
 
-            latest_price = data["Close"].iloc[-1]
+            st.header(info.get("longName") or symbol)
 
-            st.metric("Latest Price", f"${latest_price:,.2f}")
+            # Retrieve the latest valid historical price
+            latest_price = float(data["Close"].iloc[-1])
+
+            # Retrieve the date of the price
+            price_date = data.index[-1].date()
+
+            # Retrieve the stock's trading currency
+            currency = stock.history_metadata.get(
+                "currency", "Unknown"
+            )
+
+            st.metric(
+                "Latest Available Price",
+                f"{latest_price:,.2f} {currency}"
+            )
+
+            st.caption(f"Price date: {price_date}")
 
             # Display company financial statistics
             col1, col2, col3 = st.columns(3)
