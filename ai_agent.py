@@ -69,8 +69,15 @@ def show_ai_intro(user_name, experience_level):
 def generate_response(user_message):
 
     try:
-        # Temporary error handling test
-        if user_message == "TEST_ERROR":
+        # Temporary error handling tests
+        if user_message == "TEST_TIMEOUT":
+            raise APITimeoutError(request=None)
+
+        elif user_message == "TEST_CONNECTION":
+            raise APIConnectionError(request=None)
+
+        elif user_message == "TEST_ERROR":
+            raise ValueError("Testing Qora error handling")
             raise ValueError("Testing Qora error handling")
         # Check the maximum question length
         if len(user_message) > usage.MAX_QUESTION_LENGTH:
