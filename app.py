@@ -777,6 +777,8 @@ elif page == "Stock Analysis":
 
         else:
             # Retrieve company information safely
+            print(f"YFinance version: {yf.__version__}", flush=True)
+
             try:
                 info = stock.info or {}
 
