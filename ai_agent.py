@@ -5,8 +5,12 @@
 
 import streamlit as st
 import ai_usage as usage
-from groq import Groq
-
+from groq import (
+    Groq,
+    APITimeoutError,
+    RateLimitError,
+    APIConnectionError
+)
 # Define the AI assistant's identity
 AGENT_NAME = "Qora"
 
