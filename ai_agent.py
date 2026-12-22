@@ -236,6 +236,8 @@ def show_ai_chat():
     st.subheader("✦ Chat with Qora")
     st.caption("Your personal financial learning companion")
 
+    st.caption("TEST VERSION 2.0")
+
  # Create a space for the daily allowance display
     allowance_display = st.empty()
 
