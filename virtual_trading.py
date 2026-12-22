@@ -3,6 +3,7 @@ import yfinance as yf
 import pandas as pd
 import plotly.express as px
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 STARTING_BALANCE = 100000
 MAX_PRICE_AGE_DAYS = 7
@@ -84,22 +85,30 @@ def get_stock_quote(symbol):
             (valid_prices > 0) &
             (valid_prices < float("inf"))
         ]
+        # Retrieve today's date in New York
+        market_today = datetime.now(
+            ZoneInfo("America/New_York")
+        ).date()
+
+        # Only use prices from previous calendar days
+        valid_prices = valid_prices[
+            valid_prices.index.date < market_today
+        ]
 
         # Check whether any valid prices remain
         if valid_prices.empty:
             return None
-            
+
         # Retrieve the date of the latest valid price
         price_date = valid_prices.index[-1].date()
 
         # Calculate how old the price is
-        today = datetime.now(timezone.utc).date()
-        price_age = (today - price_date).days
+        price_age = (market_today - price_date).days
 
         # Reject excessively outdated or future prices
         if price_age > MAX_PRICE_AGE_DAYS or price_age < 0:
             print(f"Invalid price date for {symbol}: {price_date}")
-            return None    
+            return None
 
         # Retrieve the latest valid closing price
         price = float(valid_prices.iloc[-1])
