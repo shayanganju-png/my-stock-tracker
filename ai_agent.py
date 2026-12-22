@@ -78,7 +78,6 @@ def generate_response(user_message):
 
         elif user_message == "TEST_ERROR":
             raise ValueError("Testing Qora error handling")
-            raise ValueError("Testing Qora error handling")
         # Check the maximum question length
         if len(user_message) > usage.MAX_QUESTION_LENGTH:
             return "Please keep your question under 1,000 characters."
