@@ -807,6 +807,26 @@ elif page == "Stock Analysis":
                     flush=True
                 )
                 info = {}
+            
+            # Try an alternative method for market capitalization
+            if not info.get("marketCap"):
+                try:
+                    market_cap = stock.fast_info["market_cap"]
+
+                    if market_cap and 0 < market_cap < float("inf"):
+                        info["marketCap"] = market_cap
+
+                    print(
+                        f"Fallback market cap: {market_cap}",
+                        flush=True
+                    )
+
+                except Exception as error:
+                    print(
+                        f"Market cap fallback failed: {error}",
+                        flush=True
+                    )
+
 
             st.header(info.get("longName") or symbol)
 
