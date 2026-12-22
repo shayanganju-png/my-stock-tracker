@@ -54,19 +54,39 @@ def get_stock_price(symbol):
 
     try:
         stock = yf.Ticker(symbol.upper().strip())
-        history = stock.history(period="5d", auto_adjust=False)
 
+        # Retrieve historical stock prices
+        history = stock.history(
+            period="1mo",
+            auto_adjust=False
+        )
+
+        # Check whether stock data is available
         if history.empty:
+            print(f"No stock data available for {symbol}")
             return None
 
-        price = float(history["Close"].iloc[-1])
+        # Remove missing and invalid closing prices
+        valid_prices = history["Close"].dropna()
+        valid_prices = valid_prices[
+            (valid_prices > 0) &
+            (valid_prices < float("inf"))
+        ]
 
-        if price > 0:
-            return round(price, 2)
+        # Check whether any valid prices remain
+        if valid_prices.empty:
+            return None
 
-        return None
+        # Retrieve the latest valid closing price
+        price = float(valid_prices.iloc[-1])
 
-    except Exception:
+        return round(price, 2)
+
+    except Exception as error:
+        print(
+            f"Stock price error for {symbol}: {error}",
+            flush=True
+        )
         return None
 # Buy shares
 def buy_stock(supabase, portfolio, symbol, quantity, price):
@@ -384,7 +404,8 @@ def show_virtual_trading(supabase, user_id):
         else:
 
             st.warning(
-                "Enter a valid stock symbol with available prices."
+                    "Stock price temporarily unavailable. "
+                    "Check the symbol or try again later."            
             )
 
     st.divider()
