@@ -780,9 +780,28 @@ elif page == "Stock Analysis":
             try:
                 info = stock.info or {}
 
+                # Check which company information is available
+                print(
+                    f"Company information fields for {symbol}: {len(info)}",
+                    flush=True
+                )
+
+                for key in [
+                    "longName",
+                    "marketCap",
+                    "trailingPE",
+                    "sector",
+                    "longBusinessSummary"
+                ]:
+                    print(
+                        f"{key}: {'Available' if info.get(key) is not None else 'Missing'}",
+                        flush=True
+                    )
+
             except Exception as error:
                 print(
-                    f"Company information error for {symbol}: {error}",
+                    f"Company information error for {symbol}: "
+                    f"{type(error).__name__}: {error}",
                     flush=True
                 )
                 info = {}
