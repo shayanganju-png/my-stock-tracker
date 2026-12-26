@@ -11,6 +11,7 @@ import ai_agent as ai
 import auth_ui as auth
 import plotly.graph_objects as go
 import numpy as np
+import company_data as cd
 from supabase import create_client
 from supabase.lib.client_options import ClientOptions
 from virtual_trading import (
@@ -826,6 +827,25 @@ elif page == "Stock Analysis":
                         f"Market cap fallback failed: {error}",
                         flush=True
                     )
+            
+            # Retrieve missing company information from Finnhub
+            if not info.get("longName") or not info.get("sector"):
+
+                profile = cd.get_company_profile(symbol)
+
+                if not info.get("longName"):
+                    info["longName"] = profile.get("name")
+
+                if not info.get("sector"):
+                    info["finnhubIndustry"] = profile.get("industry")
+
+            # Retrieve missing P/E ratio from Finnhub
+            if info.get("trailingPE") is None:
+
+                metrics = cd.get_company_metrics(symbol)
+
+                info["trailingPE"] = metrics.get("pe_ratio")
+
 
 
             st.header(info.get("longName") or symbol)
@@ -872,11 +892,17 @@ elif page == "Stock Analysis":
 
             col1.metric("Market Cap", market_cap_display)
 
+            # Format the P/E ratio
+            pe_ratio = info.get("trailingPE")
 
             col2.metric(
-                "P/E Ratio",
-                info.get("trailingPE", "N/A")
+                "P/E Ratio (TTM)",
+                f"{pe_ratio:.2f}"
+                if isinstance(pe_ratio, (int, float))
+                and 0 < pe_ratio < float("inf")
+                else "N/A"
             )
+
 
             col3.metric(
                 "Trading Volume",
@@ -914,10 +940,14 @@ elif page == "Stock Analysis":
                 f"{low_52:,.2f} {currency}"
                 if not low_prices.empty else "N/A"
             )
+          
             col6.metric(
-                "Sector",
-                info.get("sector", "N/A")
+                "Sector" if info.get("sector") else "Industry",
+                info.get("sector")
+                or info.get("finnhubIndustry")
+                or "N/A"
             )
+
 
             st.divider()
             st.subheader("Historical Performance")
