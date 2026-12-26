@@ -744,6 +744,22 @@ elif page == "Dashboard":
 # STOCK ANALYSIS PAGE
 
 elif page == "Stock Analysis":
+    
+    st.markdown("""
+        <style>
+        [data-testid="stMetricValue"] {
+            font-size: clamp(16px, 2vw, 26px);
+        }
+
+        [data-testid="stMetricValue"] > div {
+            white-space: normal !important;
+            overflow: visible !important;
+            text-overflow: unset !important;
+            overflow-wrap: anywhere;
+        }
+        </style>
+    """, unsafe_allow_html=True)
+
     st.title("📊 Stock Analysis")
     st.write("Research and analyze individual companies.")
 
