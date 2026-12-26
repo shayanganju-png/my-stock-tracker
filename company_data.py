@@ -10,9 +10,16 @@ BASE_URL = "https://finnhub.io/api/v1"
 def make_request(endpoint, symbol):
 
     try:
+        params = {"symbol": symbol}
+        
+        # Request all basic financial metrics
+        if endpoint == "stock/metric":
+            params["metric"] = "all"
+
         response = requests.get(
             f"{BASE_URL}/{endpoint}",
-            params={"symbol": symbol},
+            params=params,
+
             headers={
                 "X-Finnhub-Token": st.secrets["FINNHUB_API_KEY"]
             },
@@ -38,3 +45,40 @@ def make_request(endpoint, symbol):
             flush=True
         )
         return {}
+
+# Retrieve and cache company profile information
+@st.cache_data(ttl=86400)
+def get_company_profile(symbol):
+
+    symbol = symbol.strip().upper()
+
+    profile = make_request("stock/profile2", symbol)
+
+    if not isinstance(profile, dict) or not profile.get("name"):
+        return {}
+
+    return {
+        "name": profile.get("name"),
+        "industry": profile.get("finnhubIndustry"),
+        "country": profile.get("country"),
+        "exchange": profile.get("exchange"),
+        "website": profile.get("weburl"),
+        "currency": profile.get("currency")
+    }
+
+# Retrieve and cache company financial metrics
+@st.cache_data(ttl=3600)
+def get_company_metrics(symbol):
+
+    symbol = symbol.strip().upper()
+
+    financials = make_request("stock/metric", symbol)
+
+    if not isinstance(financials, dict):
+        return {}
+
+    metrics = financials.get("metric") or {}
+
+    return {
+        "pe_ratio": metrics.get("peTTM")
+    }
