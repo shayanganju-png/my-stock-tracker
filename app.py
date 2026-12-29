@@ -13,6 +13,7 @@ import plotly.graph_objects as go
 import numpy as np
 import company_data as cd
 from supabase import create_client
+from streamlit_searchbox import st_searchbox
 from supabase.lib.client_options import ClientOptions
 from virtual_trading import (
     show_virtual_trading,
@@ -781,38 +782,13 @@ elif page == "Stock Analysis":
     st.title("📊 Stock Analysis")
     st.write("Research and analyze individual companies.")
 
-    # Allow users to search by company name or ticker
-    query = st.text_input(
-        "Search by company name or ticker:",
-        value="AAPL",
-        placeholder="Example: Apple, Tesla, Reliance"
-    ).strip()
-
-
-    symbol = ""
-
-    if query:
-        results = cd.search_stocks(query)
-
-        options = {
-            f"{item['description']} — {item['symbol']}": item["symbol"]
-            for item in results[:15]
-            if item.get("symbol") and item.get("description")
-        }
-
-        # Allow users to enter a ticker directly
-        options[f"Use ticker: {query.upper()}"] = query.upper()
-
-        selected = st.selectbox(
-            "Select a company:",
-            options=list(options.keys()),
-            index=None,
-            placeholder="Choose a matching company"
-        )
-
-        if selected:
-            symbol = options[selected]
-
+    # Intelligent company autocomplete search
+    symbol = st_searchbox(
+        cd.search_stocks,
+        placeholder="Search company name or ticker...",
+        label="Search stocks",
+        key="stock_analysis_search"
+    )
 
     if symbol:
         stock = yf.Ticker(symbol)
