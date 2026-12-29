@@ -10,7 +10,10 @@ BASE_URL = "https://finnhub.io/api/v1"
 def make_request(endpoint, symbol):
 
     try:
-        params = {"symbol": symbol}
+        if endpoint == "search":
+            params = {"q": symbol}
+        else:
+            params = {"symbol": symbol}
         
         # Request all basic financial metrics
         if endpoint == "stock/metric":
@@ -82,3 +85,19 @@ def get_company_metrics(symbol):
     return {
         "pe_ratio": metrics.get("peTTM")
     }
+
+# Search for stocks by company name or ticker
+@st.cache_data(ttl=3600)
+def search_stocks(query):
+
+    query = query.strip()
+
+    if len(query) < 2:
+        return []
+
+    results = make_request("search", query)
+
+    if not isinstance(results, dict):
+        return []
+
+    return results.get("result") or []
