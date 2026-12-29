@@ -5,3 +5,4 @@ numpy
 supabase
 groq
 requests
+streamlit-searchbox
