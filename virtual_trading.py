@@ -71,13 +71,19 @@ def get_stock_quote(symbol):
         metadata = stock.history_metadata
         currency = metadata.get("currency")
 
+      
         # Only allow stocks priced in US dollars
         if currency != "USD":
             print(
                 f"Unsupported or unknown currency for {symbol}: {currency}",
                 flush=True
             )
-            return None
+
+            return {
+                "error": "unsupported_currency",
+                "currency": currency
+            }
+
 
         # Remove missing and invalid closing prices
         valid_prices = history["Close"].dropna()
@@ -130,7 +136,7 @@ def get_stock_price(symbol):
 
     quote = get_stock_quote(symbol)
 
-    if quote is None:
+    if quote is None or "error" in quote:
         return None
 
     return quote["price"]
@@ -309,6 +315,23 @@ def calculate_portfolio(portfolio):
 
 # Display the virtual trading page
 def show_virtual_trading(supabase, user_id):
+    
+    st.markdown("""
+        <style>
+        [data-testid="stMetricValue"] {
+            font-size: clamp(16px, 2vw, 26px) !important;
+        }
+
+        [data-testid="stMetricValue"] > div,
+        [data-testid="stMetricLabel"],
+        [data-testid="stMetricLabel"] p {
+            white-space: normal !important;
+            overflow: visible !important;
+            text-overflow: unset !important;
+            overflow-wrap: anywhere;
+        }
+        </style>
+    """, unsafe_allow_html=True)
 
     st.title("📈 Virtual Trading")
 
@@ -381,9 +404,26 @@ def show_virtual_trading(supabase, user_id):
             key="trade_quantity"
         )
 
+       
         quote = get_stock_quote(symbol) if symbol else None
 
-        if quote is not None:
+        if quote is not None and quote.get("error") == "unsupported_currency":
+
+            currency = quote.get("currency")
+
+            if currency:
+                st.warning(
+                    f"This stock trades in {currency}. "
+                    "Virtual Trading currently supports USD-priced stocks only. "
+                    "You can still research this stock in Stock Analysis."
+                )
+            else:
+                st.warning(
+                    "Unable to verify the trading currency. "
+                    "Trading is unavailable for this stock."
+                )
+
+        elif quote is not None:
 
             price = quote["price"]
 
