@@ -1,7 +1,7 @@
 
 import streamlit as st
 import requests
-
+import yfinance as yf
 # Base URL for the Finnhub financial data API
 BASE_URL = "https://finnhub.io/api/v1"
 
@@ -86,7 +86,8 @@ def get_company_metrics(symbol):
         "pe_ratio": metrics.get("peTTM")
     }
 
-# Search for stocks by company name or ticker
+
+# Search companies by partial name or ticker
 @st.cache_data(ttl=3600)
 def search_stocks(query):
 
@@ -95,9 +96,31 @@ def search_stocks(query):
     if len(query) < 2:
         return []
 
-    results = make_request("search", query)
+    try:
+        search = yf.Search(query, max_results=10)
 
-    if not isinstance(results, dict):
+        results = []
+
+        for stock in search.quotes:
+
+            symbol = stock.get("symbol")
+
+            name = (
+                stock.get("longname")
+                or stock.get("shortname")
+                or symbol
+            )
+
+            exchange = stock.get("exchDisp") or "Unknown"
+
+            if symbol and stock.get("quoteType") == "EQUITY":
+                label = f"{name} ({symbol}) — {exchange}"
+
+                results.append((label, symbol))
+
+        return results
+
+    except Exception as error:
+        print(f"Stock search error: {error}", flush=True)
         return []
 
-    return results.get("result") or []
