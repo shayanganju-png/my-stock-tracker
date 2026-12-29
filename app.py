@@ -12,6 +12,7 @@ import auth_ui as auth
 import plotly.graph_objects as go
 import numpy as np
 import company_data as cd
+import watchlist as wl
 from supabase import create_client
 from streamlit_searchbox import st_searchbox
 from supabase.lib.client_options import ClientOptions
@@ -161,6 +162,16 @@ if "portfolio_list" not in st.session_state:
 # WATCHLIST PAGE
 if page == "My Watchlist":
     st.title("📈 My Personal Stock Watchlist")
+    
+    user_id = str(st.session_state.user.id)
+
+    try:
+        saved_stocks = wl.load_watchlist(supabase, user_id)
+
+    except Exception as error:
+        print(f"Watchlist loading error: {error}", flush=True)
+        st.error("Unable to load your watchlist. Please try again.")
+        st.stop()
 
     # Inputs to add a stock to your watchlist
     ticker = st.text_input("Enter Stock Ticker (e.g., AAPL, NVDA):").upper()
@@ -218,9 +229,26 @@ if page == "My Watchlist":
                     "notes": notes
                 }
 
-                st.session_state.portfolio_list.append(stock_package)
+               
+                try:
+                    wl.add_stock(
+                        supabase,
+                        user_id,
+                        ticker,
+                        target_price,
+                        notes
+                    )
 
-                st.success(f"Added {ticker} to your tracking dashboard!")
+                    st.success(f"Added {ticker} to your watchlist!")
+                    saved_stocks = wl.load_watchlist(supabase, user_id)
+                except Exception as error:
+                    print(f"Watchlist saving error: {error}", flush=True)
+
+                    if getattr(error, "code", None) == "23505":
+                        st.warning(f"{ticker} is already in your watchlist.")
+                    else:
+                        st.error("Unable to save stock. Please try again.")
+
 
             else:
                 st.error("No stock data found. Check your ticker symbol.")
@@ -231,37 +259,37 @@ if page == "My Watchlist":
     st.write("---")
     st.subheader("📋 Portfolio Summary View")
 
-    # Display all saved stocks
-    for item in st.session_state.portfolio_list:
-        pct_change = (
-            (item["live_price"] - item["buy_price"])
-            / item["buy_price"]
-        ) * 100
 
-        if pct_change > 0:
-            st.warning(
-                f"🔺 {item['symbol']} | "
-                f"Price: ${item['live_price']:.2f} | "
-                f"Above Target: {pct_change:.2f}% | "
-                f"Trend: {item['status_signal']}"
-            )
+    # Display all permanently saved stocks
+    if not saved_stocks:
+        st.info("Your watchlist is empty. Add a stock to get started.")
 
-        else:
-            st.success(
-                f"🔻 {item['symbol']} | "
-                f"Price: ${item['live_price']:.2f} | "
-                f"Target Reached | "
-                f"Trend: {item['status_signal']}"
-            )
+    for item in saved_stocks:
+
+        symbol = item["symbol"]
+        target = float(item["target_price"])
+
+        with st.container(border=True):
+
+            st.subheader(symbol)
+
+            st.write(f"Target Buy Price: {target:,.2f}")
+
+            if item.get("notes"):
+                st.caption(f"Notes: {item['notes']}")
 
     # Display the interactive stock chart
-    if st.session_state.portfolio_list:
+    if saved_stocks:
         st.write("---")
 
         with st.container(border=True):
             st.subheader("📈 Live Trend Analytics")
 
-            last_stock = st.session_state.portfolio_list[-1]["symbol"]
+            last_stock = st.selectbox(
+                "Select a stock to analyze:",
+                options=[item["symbol"] for item in saved_stocks],
+                key="watchlist_chart_stock"
+            )
 
             # Allow users to select a time range
             time_range = st.radio(
