@@ -781,10 +781,38 @@ elif page == "Stock Analysis":
     st.title("📊 Stock Analysis")
     st.write("Research and analyze individual companies.")
 
-    # Allow users to search for a company
-    symbol = st.text_input(
-        "Enter a stock ticker:", "AAPL"
-    ).strip().upper()
+    # Allow users to search by company name or ticker
+    query = st.text_input(
+        "Search by company name or ticker:",
+        value="AAPL",
+        placeholder="Example: Apple, Tesla, Reliance"
+    ).strip()
+
+
+    symbol = ""
+
+    if query:
+        results = cd.search_stocks(query)
+
+        options = {
+            f"{item['description']} — {item['symbol']}": item["symbol"]
+            for item in results[:15]
+            if item.get("symbol") and item.get("description")
+        }
+
+        # Allow users to enter a ticker directly
+        options[f"Use ticker: {query.upper()}"] = query.upper()
+
+        selected = st.selectbox(
+            "Select a company:",
+            options=list(options.keys()),
+            index=None,
+            placeholder="Choose a matching company"
+        )
+
+        if selected:
+            symbol = options[selected]
+
 
     if symbol:
         stock = yf.Ticker(symbol)
