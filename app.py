@@ -382,6 +382,24 @@ if page == "My Watchlist":
 # DASHBOARD PAGE
 
 elif page == "Dashboard":
+    
+    st.markdown("""
+        <style>
+        [data-testid="stMetricValue"] {
+            font-size: clamp(16px, 2vw, 26px) !important;
+        }
+
+        [data-testid="stMetricValue"] > div,
+        [data-testid="stMetricLabel"],
+        [data-testid="stMetricLabel"] p {
+            white-space: normal !important;
+            overflow: visible !important;
+            text-overflow: unset !important;
+            overflow-wrap: anywhere;
+        }
+        </style>
+    """, unsafe_allow_html=True)
+
     st.title("Market Dashboard")
     st.caption("Your financial overview at a glance")
 
