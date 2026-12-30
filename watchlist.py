@@ -1,5 +1,6 @@
 import streamlit as st
 import yfinance as yf
+from datetime import date
 # Retrieve saved stocks belonging to the current user
 def load_watchlist(supabase, user_id):
 
@@ -90,6 +91,10 @@ def get_watchlist_quote(symbol):
 
         latest_price = float(prices.iloc[-1])
         price_date = prices.index[-1].date()
+        
+        price_age = (date.today() - price_date).days
+
+        is_stale = price_age > 7 or price_age < 0
 
         currency = stock.history_metadata.get("currency") or "Unknown"
 
@@ -115,6 +120,7 @@ def get_watchlist_quote(symbol):
             "price": latest_price,
             "currency": currency,
             "date": price_date.isoformat(),
+            "price_age": is_stale,
             "short_trend": short_trend,
             "long_trend": long_trend,
             "signal": signal
