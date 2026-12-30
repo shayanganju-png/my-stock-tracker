@@ -1,0 +1,14 @@
+
+# Protect secret credentials
+.streamlit/secrets.toml
+.env
+.env.*
+!.env.example
+
+# Ignore Python cache files
+__pycache__/
+*.pyc
+
+# Ignore local virtual environments
+.venv/
+venv/
