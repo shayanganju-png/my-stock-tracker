@@ -109,7 +109,7 @@ def generate_response(user_message):
             "experience_level", "Beginner"
         )
 
-     # Define Qora's personality and instructions
+        # Define Qora's personality and instructions
         system_prompt = (
             "You are Qora, QuanTora's financial education assistant. "
             f"The user's investing experience is {experience}. "
@@ -163,12 +163,38 @@ def generate_response(user_message):
             }
         ] + recent_messages
 
-        # Send the request to the primary AI model
-        response = request_ai_model(
-            client,
-            PRIMARY_MODEL,
-            messages
-        )
+
+        # Attempt to use the primary AI model
+        try:
+            response = request_ai_model(
+                client,
+                PRIMARY_MODEL,
+                messages
+            )
+
+        # Switch models if the primary is rate-limited
+        except RateLimitError:
+
+            print("QORA: Primary model rate-limited", flush=True)
+
+            # Check whether a backup request is permitted
+            backup = usage.reserve_backup_request(request_id)
+
+            if not backup["allowed"]:
+                raise
+
+            # Use the backup request ID for token tracking
+            request_id = backup["request_id"]
+
+            print("QORA: Switching to backup model", flush=True)
+
+            # Send the request to the backup model
+            response = request_ai_model(
+                client,
+                BACKUP_MODEL,
+                messages
+            )
+
        
         # Retrieve actual token usage from Groq
         token_usage = response.usage
@@ -195,7 +221,7 @@ def generate_response(user_message):
         return response.choices[0].message.content
 
 
-       # Handle AI request timeouts
+    # Handle AI request timeouts
     except APITimeoutError:
         print("QORA ERROR: Timeout", flush=True)
 
@@ -238,7 +264,7 @@ def show_ai_chat():
     st.subheader("✦ Chat with Qora")
     st.caption("Your personal financial learning companion")
 
- # Create a space for the daily allowance display
+    # Create a space for the daily allowance display
     allowance_display = st.empty()
 
     # Retrieve and display daily AI usage
