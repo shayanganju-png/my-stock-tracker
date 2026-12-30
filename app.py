@@ -181,15 +181,42 @@ if page == "My Watchlist":
         label="Search stocks",
         key="watchlist_search"
     )
-    target_price = st.number_input(
-        "Enter your target 'BUY' price ($):",
-        min_value=0.01,
-        value=100.0
+
+    selected_quote = (
+        wl.get_watchlist_quote(ticker)
+        if ticker else None
     )
+
+    selected_currency = (
+        selected_quote["currency"]
+        if selected_quote else "Unknown"
+    )
+
+    currency_verified = (
+        selected_currency != "Unknown"
+    )
+
+    target_price = st.number_input(
+        f"Enter your target buy price ({selected_currency}):",
+        min_value=0.01,
+        value=100.0,
+        key=f"watchlist_target_{ticker}",
+        disabled=not currency_verified
+    )
+
+    if ticker and not currency_verified:
+        st.warning(
+            "Unable to verify trading currency. "
+            "Please try again later."
+        )
+
     notes = st.text_area("Why are you watching this stock?")
 
     # Save and display the target alert
-    if st.button("Add to Watchlist"):
+    if st.button(
+        "Add to Watchlist",
+        disabled=not currency_verified
+    ):        
         if ticker:
 
             # Download recent market data
@@ -274,12 +301,58 @@ if page == "My Watchlist":
 
         symbol = item["symbol"]
         target = float(item["target_price"])
-
+        quote = wl.get_watchlist_quote(symbol)
+        
         with st.container(border=True):
 
             st.subheader(symbol)
 
-            st.write(f"Target Buy Price: {target:,.2f}")
+            if quote is not None:
+
+                price = quote["price"]
+                currency = quote["currency"]
+
+                col_price, col_target = st.columns(2)
+
+                with col_price:
+                    st.metric(
+                        "Latest Available Price",
+                        f"{price:,.2f} {currency}"
+                    )
+
+                with col_target:
+                    st.metric(
+                        "Target Buy Price",
+                        f"{target:,.2f} {currency}"
+                    )
+
+                st.caption(f"Price date: {quote['date']}")
+
+                st.write(quote["signal"])
+
+                if currency != "Unknown":
+
+                    pct_difference = (
+                        (price - target) / target
+                    ) * 100
+
+                    if price > target:
+                        st.warning(
+                            f"{pct_difference:.2f}% above target"
+                        )
+
+                    else:
+                        st.success(
+                            "Target price reached or below"
+                        )
+
+                else:
+                    st.warning("Trading currency could not be verified.")
+
+            else:
+                st.write(f"Target Buy Price: {target:,.2f}")
+                st.warning("Market data temporarily unavailable.")
+
 
             if item.get("notes"):
                 st.caption(f"Notes: {item['notes']}")
@@ -287,8 +360,7 @@ if page == "My Watchlist":
             with st.expander("Edit or remove stock"):
 
                 new_target = st.number_input(
-                    "Update target price",
-                    min_value=0.01,
+                    f"Update target price ({quote['currency'] if quote else 'Unknown'})",                    min_value=0.01,
                     value=target,
                     key=f"target_{item['id']}"
                 )
