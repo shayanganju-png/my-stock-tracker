@@ -51,6 +51,20 @@ def reserve_request():
     return result.data
 
 
+# Reserve usage for a backup AI request
+def reserve_backup_request(parent_request_id):
+
+    backend = get_backend_client()
+
+    result = backend.rpc(
+        "reserve_ai_backup",
+        {
+            "p_parent_request_id": parent_request_id
+        }
+    ).execute()
+
+    return result.data
+
 # Record actual token consumption
 def finalize_request(request_id, actual_tokens):
 
