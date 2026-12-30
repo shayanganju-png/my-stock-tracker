@@ -283,6 +283,73 @@ if page == "My Watchlist":
 
             if item.get("notes"):
                 st.caption(f"Notes: {item['notes']}")
+            
+            with st.expander("Edit or remove stock"):
+
+                new_target = st.number_input(
+                    "Update target price",
+                    min_value=0.01,
+                    value=target,
+                    key=f"target_{item['id']}"
+                )
+
+                new_notes = st.text_area(
+                    "Update notes",
+                    value=item.get("notes") or "",
+                    key=f"notes_{item['id']}"
+                )
+
+                col1, col2 = st.columns(2)
+
+                with col1:
+                    if st.button(
+                        "Save Changes",
+                        key=f"save_{item['id']}"
+                    ):
+                        try:
+                            updated = wl.update_stock(
+                                supabase,
+                                user_id,
+                                item["id"],
+                                new_target,
+                                new_notes
+                            )
+
+                            if updated:
+                                st.rerun()
+                            else:
+                                st.error("Stock could not be updated.")
+
+                        except Exception as error:
+                            print(f"Update error: {error}", flush=True)
+                            st.error("Unable to update stock.")
+
+                with col2:
+                    confirm_delete = st.checkbox(
+                        "Confirm removal",
+                        key=f"confirm_{item['id']}"
+                    )
+
+                    if st.button(
+                        "Remove Stock",
+                        key=f"delete_{item['id']}",
+                        disabled=not confirm_delete
+                    ):
+                        try:
+                            deleted = wl.delete_stock(
+                                supabase,
+                                user_id,
+                                item["id"]
+                            )
+
+                            if deleted:
+                                st.rerun()
+                            else:
+                                st.error("Stock could not be removed.")
+
+                        except Exception as error:
+                            print(f"Delete error: {error}", flush=True)
+                            st.error("Unable to remove stock.")
 
     # Display the interactive stock chart
     if saved_stocks:
