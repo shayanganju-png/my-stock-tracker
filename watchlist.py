@@ -1,4 +1,5 @@
-
+import streamlit as st
+import yfinance as yf
 # Retrieve saved stocks belonging to the current user
 def load_watchlist(supabase, user_id):
 
@@ -61,3 +62,64 @@ def delete_stock(supabase, user_id, stock_id):
     )
 
     return response.data
+
+# Retrieve updated market information
+@st.cache_data(ttl=60)
+def get_watchlist_quote(symbol):
+
+    try:
+        stock = yf.Ticker(symbol)
+
+        history = stock.history(
+            period="3mo",
+            auto_adjust=False
+        )
+
+        if history.empty or "Close" not in history.columns:
+            return None
+
+        prices = history["Close"].dropna()
+
+        prices = prices[
+            (prices > 0) &
+            (prices < float("inf"))
+        ]
+
+        if prices.empty:
+            return None
+
+        latest_price = float(prices.iloc[-1])
+        price_date = prices.index[-1].date()
+
+        currency = stock.history_metadata.get("currency") or "Unknown"
+
+        short_trend = None
+        long_trend = None
+        signal = "⚪ INSUFFICIENT DATA"
+
+        if len(prices) >= 30:
+
+            short_trend = float(prices.tail(10).mean())
+            long_trend = float(prices.tail(30).mean())
+
+            if short_trend > long_trend:
+                signal = "🟢 BULLISH TREND"
+
+            elif short_trend < long_trend:
+                signal = "🔴 BEARISH TREND"
+
+            else:
+                signal = "⚪ NEUTRAL TREND"
+
+        return {
+            "price": latest_price,
+            "currency": currency,
+            "date": price_date.isoformat(),
+            "short_trend": short_trend,
+            "long_trend": long_trend,
+            "signal": signal
+        }
+
+    except Exception as error:
+        print(f"Watchlist quote error for {symbol}: {error}", flush=True)
+        return None
