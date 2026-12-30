@@ -11,6 +11,21 @@ from groq import (
     RateLimitError,
     APIConnectionError
 )
+# Define primary and backup AI models
+PRIMARY_MODEL = "openai/gpt-oss-120b"
+BACKUP_MODEL = "openai/gpt-oss-20b"
+
+# Send a request to the selected AI model
+def request_ai_model(client, model, messages):
+
+    return client.chat.completions.create(
+        model=model,
+        messages=messages,
+        temperature=0.5,
+        reasoning_effort="low",
+        max_completion_tokens=800
+    )
+
 # Define the AI assistant's identity
 AGENT_NAME = "Qora"
 
@@ -148,15 +163,12 @@ def generate_response(user_message):
             }
         ] + recent_messages
 
-        # Send the request to the AI model
-        response = client.chat.completions.create(
-            model="openai/gpt-oss-120b",
-            messages=messages,
-            temperature=0.5,
-            reasoning_effort="low",
-            max_completion_tokens=800
+        # Send the request to the primary AI model
+        response = request_ai_model(
+            client,
+            PRIMARY_MODEL,
+            messages
         )
-
        
         # Retrieve actual token usage from Groq
         token_usage = response.usage
