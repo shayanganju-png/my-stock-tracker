@@ -95,6 +95,10 @@ def get_watchlist_quote(symbol):
         price_age = (date.today() - price_date).days
 
         is_stale = price_age > 7 or price_age < 0
+        
+        price_age = (date.today() - price_date).days
+
+        is_stale = price_age > 7 or price_age < 0
 
         currency = stock.history_metadata.get("currency") or "Unknown"
 
@@ -116,15 +120,18 @@ def get_watchlist_quote(symbol):
             else:
                 signal = "⚪ NEUTRAL TREND"
 
+
         return {
             "price": latest_price,
             "currency": currency,
             "date": price_date.isoformat(),
-            "price_age": is_stale,
+            "price_age": price_age,
+            "is_stale": is_stale,
             "short_trend": short_trend,
             "long_trend": long_trend,
             "signal": signal
         }
+
 
     except Exception as error:
         print(f"Watchlist quote error for {symbol}: {error}", flush=True)
