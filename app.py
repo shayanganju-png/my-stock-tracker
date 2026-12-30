@@ -155,10 +155,6 @@ user_id = str(st.session_state.user.id)
 
 progress = lp.load_progress(supabase, user_id)
 
-# Initialize the portfolio list
-if "portfolio_list" not in st.session_state:
-    st.session_state.portfolio_list = []
-
 # WATCHLIST PAGE
 if page == "My Watchlist":
     st.title("📈 My Personal Stock Watchlist")
@@ -212,85 +208,53 @@ if page == "My Watchlist":
 
     notes = st.text_area("Why are you watching this stock?")
 
-    # Save and display the target alert
+  
+    # Permanently save the selected stock
     if st.button(
         "Add to Watchlist",
         disabled=not currency_verified
-    ):        
-        if ticker:
+    ):
+        if ticker and currency_verified:
 
-            # Download recent market data
-            stock_data_fetch = yf.download(
-                ticker,
-                period="5d",
-                multi_level_index=False
-            )
-
-            if not stock_data_fetch.empty:
-                live_market_price = float(stock_data_fetch["Close"].iloc[-1])
-
-                # Download historical data to check market trends
-                history_data = yf.download(
+            try:
+                wl.add_stock(
+                    supabase,
+                    user_id,
                     ticker,
-                    period="3mo",
-                    multi_level_index=False
+                    target_price,
+                    notes
                 )
 
-                # Calculate short-term and long-term trends
-                if len(history_data) < 30:
-                    signal = "⚪ INSUFFICIENT DATA"
+                st.success(f"Added {ticker} to your watchlist!")
 
+                saved_stocks = wl.load_watchlist(
+                    supabase,
+                    user_id
+                )
+
+            except Exception as error:
+                print(f"Watchlist saving error: {error}", flush=True)
+
+                if getattr(error, "code", None) == "23505":
+                    st.warning(f"{ticker} is already in your watchlist.")
                 else:
-                    short_trend = float(history_data["Close"].rolling(window=10).mean().iloc[-1])
-                    long_trend = float(history_data["Close"].rolling(window=30).mean().iloc[-1])
-
-                    # Compare the moving averages
-                    if short_trend > long_trend:
-                        signal = "🟢 BULLISH TREND"
-                    elif short_trend < long_trend:
-                        signal = "🔴 BEARISH TREND"
-                    else:
-                        signal = "⚪ NEUTRAL TREND"
-
-                # Package everything into a dictionary
-                stock_package = {
-                    "symbol": ticker,
-                    "qty": 10,
-                    "buy_price": target_price,
-                    "live_price": live_market_price,
-                    "status_signal": signal,
-                    "notes": notes
-                }
-
-               
-                try:
-                    wl.add_stock(
-                        supabase,
-                        user_id,
-                        ticker,
-                        target_price,
-                        notes
-                    )
-
-                    st.success(f"Added {ticker} to your watchlist!")
-                    saved_stocks = wl.load_watchlist(supabase, user_id)
-                except Exception as error:
-                    print(f"Watchlist saving error: {error}", flush=True)
-
-                    if getattr(error, "code", None) == "23505":
-                        st.warning(f"{ticker} is already in your watchlist.")
-                    else:
-                        st.error("Unable to save stock. Please try again.")
-
-
-            else:
-                st.error("No stock data found. Check your ticker symbol.")
+                    st.error("Unable to save stock. Please try again.")
 
         else:
-            st.error("Please enter a valid stock ticker symbol.")
+            st.error("Please select a stock with a verified currency.")
 
     st.write("---")
-    st.subheader("📋 Portfolio Summary View")
+
+    st.subheader("📋 Watchlist Summary")
+
+    if st.button("🔄 Refresh Market Prices"):
+        wl.get_watchlist_quote.clear()
+        st.rerun()
+
+    st.caption(
+        "Prices may be delayed. Market data refreshes "
+        "on app interactions after the 60-second cache expires."
+    )
 
 
     # Display all permanently saved stocks
@@ -326,11 +290,19 @@ if page == "My Watchlist":
                         f"{target:,.2f} {currency}"
                     )
 
+               
                 st.caption(f"Price date: {quote['date']}")
 
-                st.write(quote["signal"])
+                if quote["is_stale"]:
+                    st.warning(
+                        "Market data may be outdated. "
+                        "Target comparisons are unavailable."
+                    )
+                else:
+                    st.write(quote["signal"])
 
-                if currency != "Unknown":
+                if currency != "Unknown" and not quote["is_stale"]:
+
 
                     pct_difference = (
                         (price - target) / target
@@ -346,7 +318,7 @@ if page == "My Watchlist":
                             "Target price reached or below"
                         )
 
-                else:
+                elif currency == "Unknown":
                     st.warning("Trading currency could not be verified.")
 
             else:
@@ -428,8 +400,8 @@ if page == "My Watchlist":
         st.write("---")
 
         with st.container(border=True):
-            st.subheader("📈 Live Trend Analytics")
-
+            st.subheader("📈 Stock Trend Analytics")
+            
             last_stock = st.selectbox(
                 "Select a stock to analyze:",
                 options=[item["symbol"] for item in saved_stocks],
@@ -470,14 +442,39 @@ if page == "My Watchlist":
                 interval = "1mo"
 
             # Download stock data for the selected time range
-            chart_data = yf.download(
-                last_stock,
-                period=period,
-                interval=interval,
-                multi_level_index=False
-            )
 
-            if chart_data.empty:
+            chart_stock = yf.Ticker(last_stock)
+
+            try:
+                chart_data = chart_stock.history(
+                    period=period,
+                    interval=interval,
+                    auto_adjust=False
+                )
+
+                chart_currency = (
+                    chart_stock.history_metadata.get("currency")
+                    or "Unknown"
+                )
+
+                if not chart_data.empty and "Close" in chart_data.columns:
+
+                    chart_data = chart_data.dropna(subset=["Close"])
+
+                    chart_data = chart_data[
+                        (chart_data["Close"] > 0) &
+                        (chart_data["Close"] < float("inf"))
+                    ]
+
+                else:
+                    chart_data = chart_data.iloc[0:0]
+
+            except Exception as error:
+                print(f"Chart data error: {error}", flush=True)
+                chart_data = None
+                chart_currency = "Unknown"
+
+            if chart_data is None or chart_data.empty:
                 st.warning("No chart data available for this time range.")
 
             else:
@@ -491,8 +488,12 @@ if page == "My Watchlist":
                 # Display the latest price and percentage change
                 st.metric(
                     last_stock,
-                    f"${latest_price:,.2f}",
+                    f"{latest_price:,.2f} {chart_currency}",
                     f"{price_change:+.2f} ({percent_change:+.2f}%)"
+                )
+
+                st.caption(
+                    f"Latest chart observation: {chart_data.index[-1]}"
                 )
 
                 # Change the graph colour based on performance
@@ -522,7 +523,12 @@ if page == "My Watchlist":
                         color=line_color,
                         width=2
                     ),
-                    hovertemplate="%{x}<br>Price: $%{y:.2f}<extra></extra>"
+
+                    hovertemplate=(
+                        "%{x}<br>Price: %{y:.2f} "
+                        + chart_currency
+                        + "<extra></extra>"
+                    )
                 ))
 
                 # Customize the appearance of the graph
@@ -857,9 +863,15 @@ elif page == "Dashboard":
 
     stats = calculate_portfolio(portfolio)
 
-    watchlist_count = len(
-        st.session_state.portfolio_list
-    )
+    try:
+        watchlist_count = len(
+            wl.load_watchlist(supabase, user_id)
+        )
+
+    except Exception as error:
+        print(f"Watchlist count error: {error}", flush=True)
+        watchlist_count = "N/A"
+
 
     col1, col2, col3, col4 = st.columns(4)
 
@@ -889,10 +901,20 @@ elif page == "Dashboard":
             "Portfolio value is estimated."
         )
     st.divider()
+    
     # WATCHLIST OVERVIEW
     st.subheader("Your Watchlist")
 
-    watchlist = st.session_state.portfolio_list
+    try:
+        watchlist = wl.load_watchlist(
+            supabase,
+            str(st.session_state.user.id)
+        )
+
+    except Exception as error:
+        print(f"Dashboard watchlist error: {error}", flush=True)
+        st.error("Unable to load your watchlist.")
+        watchlist = None
 
     if watchlist:
 
@@ -901,37 +923,59 @@ elif page == "Dashboard":
         for item in watchlist:
 
             symbol = item["symbol"]
-            target = item["buy_price"]
+            target = float(item["target_price"])
 
-            data = yf.Ticker(symbol).history(period="5d")
+            quote = wl.get_watchlist_quote(symbol)
 
-            if not data.empty:
+            if quote is not None:
 
-                price = float(data["Close"].iloc[-1])
+                price = quote["price"]
+                currency = quote["currency"]
+
+                if quote["is_stale"]:
+                    status = "Outdated Data"
+
+                elif currency == "Unknown":
+                    status = "Unknown Currency"
+
+                elif price <= target:
+                    status = "Target Reached"
+
+                else:
+                    status = "Above Target"
 
                 watchlist_data.append({
                     "Stock": symbol,
-                    "Latest Price": f"${price:,.2f}",
-                    "Target Price": f"${target:,.2f}",
-                    "Status": "Target Reached" if price <= target else "Above Target"
+                    "Latest Price": f"{price:,.2f} {currency}",
+                    "Target Price": f"{target:,.2f} {currency}",
+                    "Status": status,
+                    "Price Date": quote["date"]
+                })
+
+            else:
+                watchlist_data.append({
+                    "Stock": symbol,
+                    "Latest Price": "Unavailable",
+                    "Target Price": f"{target:,.2f}",
+                    "Status": "Data Unavailable",
+                    "Price Date": "N/A"
                 })
 
         st.dataframe(
             watchlist_data,
-            use_container_width=True,
+            width="stretch",
             hide_index=True
         )
 
-    else:
+    elif watchlist == []:
         st.info(
             "Add stocks to My Watchlist to see them here."
         )
 
     st.caption(
-        "Quantora | Market data provided by Yahoo Finance. "
+        "QuanTora | Market data provided by Yahoo Finance. "
         "Prices may be delayed."
     )
-
 
 # STOCK ANALYSIS PAGE
 
