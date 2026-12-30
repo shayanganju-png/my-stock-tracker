@@ -174,7 +174,13 @@ if page == "My Watchlist":
         st.stop()
 
     # Inputs to add a stock to your watchlist
-    ticker = st.text_input("Enter Stock Ticker (e.g., AAPL, NVDA):").upper()
+
+    ticker = st_searchbox(
+        cd.search_stocks,
+        placeholder="Search company name or ticker...",
+        label="Search stocks",
+        key="watchlist_search"
+    )
     target_price = st.number_input(
         "Enter your target 'BUY' price ($):",
         min_value=0.01,
@@ -184,7 +190,7 @@ if page == "My Watchlist":
 
     # Save and display the target alert
     if st.button("Add to Watchlist"):
-        if ticker != "":
+        if ticker:
 
             # Download recent market data
             stock_data_fetch = yf.download(
