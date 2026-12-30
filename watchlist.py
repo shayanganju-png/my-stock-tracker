@@ -30,3 +30,34 @@ def add_stock(supabase, user_id, symbol, target_price, notes):
     )
 
     return response.data
+
+# Update an existing stock in the user's watchlist
+def update_stock(supabase, user_id, stock_id, target_price, notes):
+
+    updated_data = {
+        "target_price": float(target_price),
+        "notes": notes.strip()
+    }
+
+    response = (
+        supabase.table("watchlists")
+        .update(updated_data)
+        .eq("user_id", str(user_id))
+        .eq("id", str(stock_id))
+        .execute()
+    )
+
+    return response.data
+
+# Remove a stock from the user's watchlist
+def delete_stock(supabase, user_id, stock_id):
+
+    response = (
+        supabase.table("watchlists")
+        .delete()
+        .eq("user_id", str(user_id))
+        .eq("id", str(stock_id))
+        .execute()
+    )
+
+    return response.data
