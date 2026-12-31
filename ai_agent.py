@@ -11,6 +11,7 @@ from groq import (
     RateLimitError,
     APIConnectionError
 )
+import httpx
 # Define primary and backup AI models
 PRIMARY_MODEL = "openai/gpt-oss-120b"
 BACKUP_MODEL = "openai/gpt-oss-20b"
@@ -164,13 +165,30 @@ def generate_response(user_message):
         ] + recent_messages
 
 
+     
+
         # Attempt to use the primary AI model
         try:
+            # TEMPORARY: Simulate failure for the test account only
+            if str(st.session_state.user.id) == st.secrets.get("QORA_TEST_USER_ID"):
+                raise RateLimitError(
+                    "Simulated primary model rate limit",
+                    response=httpx.Response(
+                        429,
+                        request=httpx.Request(
+                            "POST",
+                            "https://api.groq.com"
+                        )
+                    ),
+                    body=None
+                )
+
             response = request_ai_model(
                 client,
                 PRIMARY_MODEL,
                 messages
             )
+
 
         # Switch models if the primary is rate-limited
         except RateLimitError:
