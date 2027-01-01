@@ -79,3 +79,24 @@ def create_profile(username):
         )
 
         return "error"
+
+
+# Retrieve the current user's official role
+def get_user_role():
+
+    user = get_verified_user()
+
+    backend = get_backend_client()
+
+    result = (
+        backend.table("user_roles")
+        .select("role")
+        .eq("user_id", str(user.id))
+        .execute()
+    )
+
+    if result.data:
+        return result.data[0]["role"]
+
+    return None
+
