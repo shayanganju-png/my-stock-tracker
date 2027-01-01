@@ -13,7 +13,7 @@ import plotly.graph_objects as go
 import numpy as np
 import company_data as cd
 import watchlist as wl
-import user_profilies as profilies
+import user_profiles as profiles
 import username_ui as username_ui
 from supabase import create_client
 from streamlit_searchbox import st_searchbox
