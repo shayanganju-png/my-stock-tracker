@@ -39,3 +39,43 @@ def load_profile():
         return result.data[0]
 
     return None
+
+
+# Permanently register a username
+def create_profile(username):
+
+    user = get_verified_user()
+
+    username = username.strip()
+
+    status = check_username(username)
+
+    if status != "available":
+        return status
+
+    backend = get_backend_client()
+
+    try:
+
+        backend.table("user_profiles").insert({
+            "user_id": str(user.id),
+            "username": username
+        }).execute()
+
+        return "success"
+
+    except Exception as error:
+
+        if getattr(error, "code", None) == "23505":
+
+            if load_profile() is not None:
+                return "profile_exists"
+
+            return "taken"
+
+        print(
+            "Profile creation failed",
+            flush=True
+        )
+
+        return "error"
