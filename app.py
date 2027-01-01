@@ -101,7 +101,95 @@ if profile is None:
 
     st.stop()
    
-st.sidebar.title("📈 QuanTora")
+
+# QuanTora sidebar branding
+st.sidebar.markdown(
+    """
+    <h1 style="
+        text-align: center;
+        color: white;
+        font-size: 32px;
+        font-weight: 800;
+    ">
+        Quan<span style="color: #36f5a0;">Tora</span>
+    </h1>
+    """,
+    unsafe_allow_html=True
+)
+
+st.sidebar.divider()
+
+# Retrieve the user's username
+username = profile["username"]
+
+# Retrieve the user's official role
+try:
+    user_role = profiles.get_user_role()
+
+except Exception:
+    user_role = None
+
+# Display the user's profile
+st.sidebar.markdown(
+    f"""
+    <div style="
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 0;
+    ">
+        <div style="
+            background: #203e35;
+            color: #36f5a0;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: bold;
+        ">
+            {username[0].upper()}
+        </div>
+        <div style="
+            font-size: 19px;
+            font-weight: 600;
+            color: white;
+        ">
+            {username}
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True
+)
+
+# Display official team badges
+if user_role == "founder":
+
+    st.sidebar.markdown(
+        """
+        <span style="
+            background: #493919;
+            color: #FACC15;
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        ">
+            👑 Founder
+        </span>
+        """,
+        unsafe_allow_html=True
+    )
+
+elif user_role == "developer":
+    st.sidebar.markdown("💻 :blue[Developer]")
+
+elif user_role == "moderator":
+    st.sidebar.markdown("🛡️ :green[Moderator]")
+
+st.sidebar.divider()
 # Initialize the user's experience level
 
 # Initialize the user's experience level
