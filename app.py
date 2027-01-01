@@ -13,6 +13,8 @@ import plotly.graph_objects as go
 import numpy as np
 import company_data as cd
 import watchlist as wl
+import user_profilies as profilies
+import username_ui as username_ui
 from supabase import create_client
 from streamlit_searchbox import st_searchbox
 from supabase.lib.client_options import ClientOptions
@@ -79,6 +81,24 @@ if token_hash and verification_type == "email":
 # Registration and login page
 if st.session_state.user is None:
     auth.show_auth(supabase)
+    st.stop()
+# Load the current user's permanent profile
+try:
+    profile = profiles.load_profile()
+
+except Exception:
+    st.error(
+        "Unable to load your profile. "
+        "Please refresh and try again."
+    )
+    st.stop()
+
+
+# Require a username before continuing
+if profile is None:
+
+    username_ui.show_username_selection()
+
     st.stop()
    
 st.sidebar.title("📈 QuanTora")
