@@ -3,8 +3,41 @@ import streamlit as st
 import user_profiles as profiles
 
 
+# Apply a suggested username
+def select_suggestion(username):
+
+    st.session_state.username_input = username
+    st.session_state.username_suggestions = []
+    st.session_state.username_status = None
+
+
+# Clear old suggestions when the username changes
+def clear_suggestions():
+
+    st.session_state.username_suggestions = []
+    st.session_state.username_status = None
+
+
+# Generate suggestions safely
+def generate_suggestions(username):
+
+    try:
+        st.session_state.username_suggestions = (
+            profiles.suggest_usernames(username)
+        )
+
+    except Exception:
+        st.session_state.username_suggestions = []
+
+
 # Display the username selection screen
 def show_username_selection():
+
+    if "username_suggestions" not in st.session_state:
+        st.session_state.username_suggestions = []
+
+    if "username_status" not in st.session_state:
+        st.session_state.username_status = None
 
     st.markdown(
         """
@@ -26,7 +59,8 @@ def show_username_selection():
         "Username",
         placeholder="e.g. AlphaInvestor",
         max_chars=20,
-        key="username_input"
+        key="username_input",
+        on_change=clear_suggestions
     ).strip()
 
     st.caption(
@@ -44,23 +78,15 @@ def show_username_selection():
 
             status = profiles.check_username(username)
 
-            if status == "available":
-                st.success("Username is available!")
+            st.session_state.username_status = status
+            st.session_state.username_suggestions = []
 
-            elif status == "taken":
-                st.error("This username is already taken.")
-
-            elif status == "reserved":
-                st.error("This username is reserved.")
-
-            else:
-                st.error("Invalid username format.")
+            if status == "taken":
+                generate_suggestions(username)
 
         except Exception:
-            st.error(
-                "Unable to check availability. "
-                "Please try again."
-            )
+            st.session_state.username_status = "error"
+            st.session_state.username_suggestions = []
 
     st.divider()
 
@@ -76,24 +102,57 @@ def show_username_selection():
             status = profiles.create_profile(username)
 
             if status in ("success", "profile_exists"):
+
+                clear_suggestions()
                 st.rerun()
 
-            elif status == "taken":
-                st.error("This username is already taken.")
-
-            elif status == "reserved":
-                st.error("This username is reserved.")
-
-            elif status == "invalid":
-                st.error("Invalid username format.")
-
             else:
-                st.error("Unable to create your profile.")
+
+                st.session_state.username_status = status
+                st.session_state.username_suggestions = []
+
+                if status == "taken":
+                    generate_suggestions(username)
 
         except Exception:
-            st.error("Something went wrong. Please try again.")
+            st.session_state.username_status = "error"
+            st.session_state.username_suggestions = []
+
+    # Display the current username status
+    status = st.session_state.username_status
+
+    if status == "available":
+        st.success("Username is available!")
+
+    elif status == "taken":
+        st.error("This username is already taken.")
+
+    elif status == "reserved":
+        st.error("This username is reserved.")
+
+    elif status == "invalid":
+        st.error("Invalid username format.")
+
+    elif status == "error":
+        st.error("Something went wrong. Please try again.")
+
+    # Display clickable username suggestions
+    if st.session_state.username_suggestions:
+
+        st.caption("Suggested usernames")
+
+        for suggestion in st.session_state.username_suggestions:
+
+            st.button(
+                suggestion,
+                key=f"suggestion_{suggestion}",
+                use_container_width=True,
+                on_click=select_suggestion,
+                args=(suggestion,)
+            )
 
     st.caption(
         "Your email address will remain private. "
         "Leaderboard participation is optional."
     )
+
