@@ -1,5 +1,6 @@
 
 import streamlit as st
+import random
 from ai_usage import get_backend_client, get_verified_user
 
 
@@ -99,4 +100,30 @@ def get_user_role():
         return result.data[0]["role"]
 
     return None
+
+
+# Generate available username suggestions
+def suggest_usernames(username):
+
+    username = username.strip()
+
+    suggestions = []
+
+    for _ in range(10):
+
+        suffix = str(random.randint(10, 9999))
+
+        candidate = username[:20 - len(suffix)] + suffix
+
+        if candidate in suggestions:
+            continue
+
+        if check_username(candidate) == "available":
+            suggestions.append(candidate)
+
+        if len(suggestions) == 3:
+            break
+
+    return suggestions
+
 
