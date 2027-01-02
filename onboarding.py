@@ -38,8 +38,8 @@ QUESTIONS = [
         "options": [
             "🌱 5 minutes - Casual",
             "⚡ 10 minutes - Regular",
-            "🎯 15 minutes - Serious",
-            "🔥 20 minutes - Dedicated"
+            "🎯 20 minutes - Serious",
+            "🔥 30 minutes - Dedicated"
         ]
     }
 ]
@@ -59,8 +59,14 @@ def show_onboarding():
     step = st.session_state.onboarding_step
     answers = st.session_state.onboarding_answers
 
-    st.title("📈 QuanTora")
-
+st.markdown(
+    """
+    <h1 style="text-align: center;">
+        Quan<span style="color: #36f5a0;">Tora</span>
+    </h1>
+    """,
+    unsafe_allow_html=True
+)
     st.progress(min((step + 1) / 4, 1.0))
 
     st.caption(f"Step {step + 1} of 4")
